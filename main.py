@@ -8,8 +8,8 @@ def home(): return "Bot ishlayapti"
 words={"quiet":"tinch, jimjit\nMisol: It is quiet here.","feel":"his qilmoq\nMisol: I feel happy.","relaxed":"xotirjam\nMisol: I feel relaxed.","develop":"rivojlantirmoq\nMisol: Develop your skills.","improve":"yaxshilamoq\nMisol: Improve your English.","sharp":"aniq, tiniq\nMisol: Sharp focus.","share":"ulashmoq\nMisol: Share the photo.","there":"u yerda\nMisol: I go there."}
 def translate(t):
     try:
-        r=requests.get("https://api.mymemory.translated.net/get",params={"q":t,"langpair":"en|uz"},timeout=10)
-        tr=r.json()["responseData"]["translatedText"].strip()
+        r=requests.get("https://translate.googleapis.com/translate_a/single",params={"client":"gtx","sl":"en","tl":"uz","dt":"t","q":t},timeout=10)
+        tr="".join(x[0] for x in r.json()[0] if x[0]).strip()
         if tr and tr.lower()!=t:
             return f"{t} = {tr}"
     except Exception as e:
