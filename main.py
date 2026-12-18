@@ -5,28 +5,18 @@ URL=f"https://api.telegram.org/bot{TOKEN}/"
 app=Flask(__name__)
 @app.route("/")
 def home(): return "Bot ishlayapti"
-words={"quiet":"tinch, jimjit","feel":"his qilmoq","relaxed":"xotirjam","develop":"rivojlantirmoq","improve":"yaxshilamoq","sharp":"aniq, tiniq","share":"ulashmoq","there":"u yerda","beautiful":"chiroyli, go'zal"}
+DATA="""journey:sayohat;travel:sayohat qilmoq;happy:baxtli;sad:xafa;angry:jahl chiqqan;afraid:qo'rqqan;tired:charchagan;hungry:och;thirsty:chanqagan;beautiful:chiroyli;ugly:xunuk;big:katta;small:kichkina;good:yaxshi;bad:yomon;new:yangi;old:eski, qari;young:yosh;fast:tez;slow:sekin;easy:oson;hard:qiyin, qattiq;hot:issiq;cold:sovuq;warm:iliq;cool:salqin;clean:toza;dirty:iflos;strong:kuchli;weak:kuchsiz;rich:boy;poor:kambag'al;busy:band;free:bo'sh, bepul;ready:tayyor;important:muhim;different:boshqacha;same:bir xil;true:to'g'ri, rost;false:yolg'on;right:to'g'ri, o'ng;wrong:xato;left:chap;high:baland;low:past;long:uzun;short:qisqa;early:erta;late:kech;always:har doim;never:hech qachon;sometimes:ba'zan;often:tez-tez;usually:odatda;now:hozir;today:bugun;tomorrow:ertaga;yesterday:kecha;morning:ertalab;evening:kechqurun;night:tun;day:kun;week:hafta;month:oy;year:yil;time:vaqt;people:odamlar;man:erkak;woman:ayol;child:bola;friend:do'st;family:oila;mother:ona;father:ota;brother:aka, uka;sister:opa, singil;teacher:ustoz;student:o'quvchi;doctor:shifokor;house:uy;home:uy;room:xona;door:eshik;window:deraza;table:stol;chair:stul;bed:krovat;book:kitob;pen:ruchka;phone:telefon;computer:kompyuter;car:mashina;road:yo'l;city:shahar;village:qishloq;country:mamlakat;world:dunyo;water:suv;food:ovqat;bread:non;tea:choy;coffee:qahva;milk:sut;apple:olma;money:pul;price:narx;shop:do'kon;market:bozor;school:maktab;work:ish;job:ish, kasb;question:savol;answer:javob;word:so'z;language:til;name:ism;thing:narsa;place:joy;way:yo'l, usul;life:hayot;love:sevgi;help:yordam;problem:muammo;idea:fikr;story:hikoya;music:musiqa;song:qo'shiq;movie:film;game:o'yin;go:bormoq;come:kelmoq;see:ko'rmoq;look:qaramoq;watch:tomosha qilmoq;listen:tinglamoq;hear:eshitmoq;speak:gapirmoq;say:aytmoq;tell:aytib bermoq;ask:so'ramoq;know:bilmoq;think:o'ylamoq;want:xohlamoq;need:kerak bo'lmoq;like:yoqtirmoq;eat:yemoq;drink:ichmoq;sleep:uxlamoq;wake:uyg'onmoq;walk:yurmoq;run:yugurmoq;sit:o'tirmoq;stand:turmoq;read:o'qimoq;write:yozmoq;learn:o'rganmoq;teach:o'rgatmoq;study:o'qimoq, o'rganmoq;play:o'ynamoq;buy:sotib olmoq;sell:sotmoq;give:bermoq;take:olmoq;make:qilmoq, yasamoq;do:qilmoq;get:olmoq;find:topmoq;lose:yo'qotmoq;open:ochmoq;close:yopmoq;start:boshlamoq;finish:tugatmoq;stop:to'xtamoq;wait:kutmoq;meet:uchrashmoq;visit:tashrif buyurmoq;stay:qolmoq;leave:ketmoq;arrive:yetib kelmoq;send:yubormoq;receive:qabul qilmoq;call:qo'ng'iroq qilmoq;talk:suhbatlashmoq;smile:tabassum qilmoq;laugh:kulmoq;cry:yig'lamoq;remember:eslamoq;forget:unutmoq;understand:tushunmoq;believe:ishonmoq;hope:umid qilmoq;try:harakat qilmoq;use:ishlatmoq;change:o'zgartirmoq;grow:o'smoq;build:qurmoq;break:sindirmoq;fix:tuzatmoq;clean:tozalamoq;cook:pishirmoq;drive:haydamoq;fly:uchmoq;swim:suzmoq;sing:qo'shiq aytmoq;dance:raqs tushmoq;draw:chizmoq;choose:tanlamoq;decide:qaror qilmoq;agree:rozi bo'lmoq;explain:tushuntirmoq;show:ko'rsatmoq;bring:olib kelmoq;carry:ko'tarib yurmoq;keep:saqlamoq;put:qo'ymoq;move:harakatlanmoq;live:yashamoq;die:o'lmoq;kill:o'ldirmoq;win:yutmoq;pay:to'lamoq;cost:turmoq (narx);spend:sarflamoq, o'tkazmoq;save:tejamoq, qutqarmoq;borrow:qarz olmoq;lend:qarz bermoq;rain:yomg'ir;snow:qor;sun:quyosh;moon:oy;sky:osmon;sea:dengiz;river:daryo;mountain:tog';tree:daraxt;flower:gul;animal:hayvon;dog:it;cat:mushuk;bird:qush;fish:baliq;horse:ot;body:tana;head:bosh;eye:ko'z;ear:quloq;nose:burun;mouth:og'iz;hand:qo'l;leg:oyoq;heart:yurak;hair:soch;face:yuz;health:sog'liq;sick:kasal;pain:og'riq;medicine:dori;color:rang;red:qizil;blue:ko'k;green:yashil;black:qora;white:oq;yellow:sariq;number:raqam;first:birinchi;second:ikkinchi;last:oxirgi;next:keyingi;other:boshqa;every:har bir;many:ko'p;much:ko'p;few:oz;little:oz, kichkina;more:ko'proq;most:eng ko'p;very:juda;too:ham, juda;also:ham;only:faqat;just:hozirgina, faqat;really:haqiqatan;maybe:balki;probably:ehtimol;certainly:albatta;quiet:tinch;feel:his qilmoq;relaxed:xotirjam;develop:rivojlantirmoq;improve:yaxshilamoq;sharp:aniq;share:ulashmoq;there:u yerda;here:bu yerda;where:qayerda;when:qachon;why:nega;what:nima;who:kim;how:qanday;which:qaysi;because:chunki;but:lekin;and:va;or:yoki;if:agar;with:bilan;without:siz;about:haqida;before:oldin;after:keyin;between:orasida;under:ostida;over:ustida;near:yaqin;far:uzoq;inside:ichida;outside:tashqarida;again:yana;together:birga;alone:yalg'iz;future:kelajak;past:o'tmish;dream:orzu, tush;goal:maqsad;success:muvaffaqiyat;failure:muvaffaqiyatsizlik;chance:imkoniyat;choice:tanlov;effort:harakat;result:natija;reason:sabab;example:misol;practice:mashq;skill:ko'nikma;knowledge:bilim;experience:tajriba;mistake:xato;truth:haqiqat;lie:yolg'on;fear:qo'rquv;danger:xavf;safe:xavfsiz;careful:ehtiyotkor;brave:jasur;kind:mehribon;polite:odobli;funny:kulgili;serious:jiddiy;smart:aqlli;stupid:ahmoq;lazy:dangasa;hardworking:mehnatkash;honest:halol;proud:mag'rur;shy:uyatchan;confident:o'ziga ishongan;nervous:asabiy;excited:hayajonlangan;surprised:hayron qolgan;interested:qiziqqan;boring:zerikarli;interesting:qiziqarli;amazing:ajoyib;wonderful:ajoyib;terrible:dahshatli;perfect:mukammal;possible:imkonli;impossible:imkonsiz;necessary:zarur;useful:foydali;useless:foydasiz;famous:mashhur;popular:mashhur;special:maxsus;normal:oddiy;strange:g'alati;common:odatiy;rare:nodir;available:mavjud;empty:bo'sh;full:to'la;heavy:og'ir;light:engil, yorug';dark:qorong'i;bright:yorqin;soft:yumshoq;rough:dag'al;smooth:silliq;wet:ho'l;dry:quruq;fresh:yangi, tetik;delicious:mazali;sweet:shirin;sour:nordon;bitter:achchiq;salt:tuz;sugar:shakar;breakfast:nonushta;lunch:tushlik;dinner:kechki ovqat;hungry:och;kitchen:oshxona;bathroom:hammom;bedroom:yotoqxona;garden:bog';street:ko'cha;bridge:ko'prik;building:bino;office:ofis;hospital:kasalxona;airport:aeroport;station:bekat;hotel:mehmonxona;restaurant:restoran;park:bog', park;library:kutubxona;museum:muzey;bank:bank;post:pochta;letter:xat;message:xabar;news:yangilik;weather:ob-havo;season:fasl;spring:bahor;summer:yoz;autumn:kuz;winter:qish;clothes:kiyim;shirt:ko'ylak;shoes:oyoq kiyim;hat:shapka;bag:sumka;key:kalit;clock:soat;watch:qo'l soati;gift:sovg'a;picture:rasm;photo:rasm;video:video;voice:ovoz;sound:tovush;silence:jimlik;noise:shovqin;power:kuch;energy:energiya;fire:olov;earth:yer;air:havo;wind:shamol;cloud:bulut;storm:bo'ron;ice:muz;gold:oltin;silver:kumush;paper:qog'oz;glass:shisha, stakan;wood:yog'och;stone:tosh;iron:temir"""
+words={}
+for p in DATA.split(";"):
+ if ":" in p:
+  k,v=p.split(":",1); words[k.strip()]=v.strip()
 def translate(t):
-    # 1 Lingva
-    for host in ["https://lingva.ml","https://lingva.thedaviddelta.com"]:
-        try:
-            r=requests.get(f"{host}/api/v1/en/uz/{t}",timeout=10)
-            tr=r.json().get("translation","").strip()
-            if tr and tr.lower()!=t: return f"{t} = {tr}"
-        except Exception as e: print(e)
-    # 2 LibreTranslate
     try:
-        r=requests.post("https://libretranslate.com/translate",json={"q":t,"source":"en","target":"uz","format":"text"},timeout=10)
-        tr=r.json().get("translatedText","").strip()
-        if tr and tr.lower()!=t: return f"{t} = {tr}"
+        r=requests.get("https://api.mymemory.translated.net/get",params={"q":t,"langpair":"en|uz","de":"englishbot@example.com"},timeout=10)
+        tr=r.json()["responseData"]["translatedText"].strip()
+        if tr and "MYMEMORY" not in tr and tr.lower()!=t: return f"{t} = {tr}"
     except Exception as e: print(e)
-    # 3 Google
-    try:
-        r=requests.get("https://translate.googleapis.com/translate_a/single",params={"client":"gtx","sl":"en","tl":"uz","dt":"t","q":t},headers={"User-Agent":"Mozilla/5.0"},timeout=10)
-        tr="".join(x[0] for x in r.json()[0] if x[0]).strip()
-        if tr and tr.lower()!=t: return f"{t} = {tr}"
-    except Exception as e: print(e)
-    return "Tarjima topilmadi, yana bir bor yozib ko'r."
+    return "Bu so'z lug'atda yo'q ekan. Boshqa so'z yozib ko'r."
 def bot():
  offset=None
  while True:
@@ -36,7 +26,7 @@ def bot():
     offset=u["update_id"]+1
     m=u.get("message",{}); cid=m.get("chat",{}).get("id"); t=m.get("text","").strip().lower().strip("/")
     if not cid or not t: continue
-    a="Salom! Inglizcha so'z yoz, manosi chiqadi.\nMasalan: beautiful, journey, happy" if t=="start" else (f"{t} = {words[t]}" if t in words else translate(t))
+    a=f"Salom! Lug'atda {len(words)} ta so'z bor. Inglizcha so'z yoz.\nMasalan: journey, happy, success" if t=="start" else (f"{t} = {words[t]}" if t in words else translate(t))
     requests.post(URL+"sendMessage",json={"chat_id":cid,"text":a})
   except Exception as e:
    print(e); time.sleep(3)
