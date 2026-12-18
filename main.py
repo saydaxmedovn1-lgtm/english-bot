@@ -1,41 +1,24 @@
-import requests
-import time
-
-TOKEN = "TOKENINGNI_SHU_YERGA_QOY"
-URL = f"https://api.telegram.org/bot{TOKEN}/"
-
-words = {
-    "quiet": "tinch, jimjit\nMisol: It is quiet here.",
-    "feel": "his qilmoq\nMisol: I feel happy.",
-    "relaxed": "xotirjam, dam olgandek\nMisol: I feel relaxed.",
-    "develop": "rivojlantirmoq, o'stirmoq\nMisol: Develop your skills.",
-    "improve": "yaxshilamoq\nMisol: Improve your English.",
-    "sharp": "aniq, tiniq\nMisol: Sharp focus.",
-    "share": "ulashmoq, yubormoq\nMisol: Share the photo.",
-    "there": "u yerda\nMisol: I go there every day.",
-}
-
-offset = None
-print("Bot ishga tushdi")
-
-while True:
-    try:
-        r = requests.get(URL + "getUpdates", params={"timeout": 30, "offset": offset}, timeout=35)
-        data = r.json()
-        for update in data.get("result", []):
-            offset = update["update_id"] + 1
-            msg = update.get("message", {})
-            chat_id = msg.get("chat", {}).get("id")
-            text = msg.get("text", "").strip().lower()
-            if not chat_id or not text:
-                continue
-            if text == "/start":
-                answer = "Salom! Inglizcha so'z yoz, manosi chiqadi.\nMasalan: quiet"
-            elif text in words:
-                answer = f"{text} = {words[text]}"
-            else:
-                answer = "Bu so'z hali lug'atda yo'q. Boshqa so'z yozib ko'r: quiet, feel, improve"
-            requests.post(URL + "sendMessage", json={"chat_id": chat_id, "text": answer})
-    except Exception as e:
-        print(e)
-        time.sleep(3)
+import os, requests, time, threading
+from flask import Flask
+TOKEN=os.environ["TOKEN"]
+URL=f"https://api.telegram.org/bot{TOKEN}/"
+app=Flask(__name__)
+@app.route("/")
+def home(): return "Bot ishlayapti"
+words={"quiet":"tinch, jimjit\nMisol: It is quiet here.","feel":"his qilmoq\nMisol: I feel happy.","relaxed":"xotirjam\nMisol: I feel relaxed.","develop":"rivojlantirmoq\nMisol: Develop your skills.","improve":"yaxshilamoq\nMisol: Improve your English.","sharp":"aniq, tiniq\nMisol: Sharp focus.","share":"ulashmoq\nMisol: Share the photo.","there":"u yerda\nMisol: I go there."}
+def bot():
+ offset=None
+ while True:
+  try:
+   r=requests.get(URL+"getUpdates",params={"timeout":30,"offset":offset},timeout=35)
+   for u in r.json().get("result",[]):
+    offset=u["update_id"]+1
+    m=u.get("message",{}); cid=m.get("chat",{}).get("id"); t=m.get("text","").strip().lower()
+    if not cid or not t: continue
+    a="Salom! So'z yoz: quiet" if t=="/start" else (f"{t} = {words[t]}" if t in words else "Bu so'z hali yo'q. Yoz: quiet, feel, improve")
+    requests.post(URL+"sendMessage",json={"chat_id":cid,"text":a})
+  except Exception as e:
+   print(e); time.sleep(3)
+threading.Thread(target=bot,daemon=True).start()
+if __name__=="__main__":
+ app.run(host="0.0.0.0",port=int(os.environ.get("PORT",10000)))
