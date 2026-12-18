@@ -1,4 +1,4 @@
-import os, requests, time, threading, difflib
+import os, requests, time, threading, difflib, random
 from flask import Flask
 TOKEN=os.environ["TOKEN"]
 URL=f"https://api.telegram.org/bot{TOKEN}/"
@@ -10,6 +10,12 @@ words={}
 for p in DATA.split(";"):
  if ":" in p:
   k,v=p.split(":",1); words[k.strip()]=v.strip()
+rev={}
+for en,uz in words.items():
+ for part in uz.split(","):
+  part=part.strip().lower()
+  if part and part not in rev: rev[part]=en
+quiz={}
 def find(t):
  if t in words: return t,words[t]
  for suf in ["ies","es","s","ing","ed","er","est","ly"]:
@@ -20,6 +26,21 @@ def find(t):
  m=difflib.get_close_matches(t,words.keys(),n=1,cutoff=0.75)
  if m: return m[0],words[m[0]]
  return None,None
+def send(cid,text,markup=None):
+ d={"chat_id":cid,"text":text}
+ if markup: d["reply_markup"]=markup
+ requests.post(URL+"sendMessage",json=d)
+def send_quiz(cid):
+ en=random.choice(list(words.keys()))
+ correct=words[en].split(",")[0].strip()
+ opts=[correct]
+ while len(opts)<4:
+  o=random.choice(list(words.values())).split(",")[0].strip()
+  if o not in opts: opts.append(o)
+ random.shuffle(opts)
+ quiz[cid]=(en,correct)
+ kb={"inline_keyboard":[[{"text":o,"callback_data":o[:60]}] for o in opts]}
+ send(cid,f"Test: {en} = ?",kb)
 def bot():
  offset=None
  while True:
@@ -27,14 +48,26 @@ def bot():
    r=requests.get(URL+"getUpdates",params={"timeout":30,"offset":offset},timeout=35)
    for u in r.json().get("result",[]):
     offset=u["update_id"]+1
+    if "callback_query" in u:
+     cq=u["callback_query"]; cid=cq["message"]["chat"]["id"]; ans=cq.get("data","")
+     requests.post(URL+"answerCallbackQuery",json={"callback_query_id":cq["id"]})
+     if cid in quiz:
+      en,correct=quiz[cid]
+      send(cid,"Togri! 🎉 "+en+" = "+correct if ans==correct else "Xato. "+en+" = "+correct)
+      send_quiz(cid)
+     continue
     m=u.get("message",{}); cid=m.get("chat",{}).get("id"); t=m.get("text","").strip().lower().strip("/")
     if not cid or not t: continue
-    k,v=find(t)
-    if t=="start": a=f"Salom! Lug'atda {len(words)} ta so'z bor.\nMasalan: tv, consequence, achieve"
-    elif v and k==t: a=f"{t} = {v}"
-    elif v: a=f"Balki {k} demoqchisan?\n{k} = {v}"
-    else: a="Bu so'z lug'atda yo'q ekan. Boshqa so'z yozib ko'r."
-    requests.post(URL+"sendMessage",json={"chat_id":cid,"text":a})
+    if t=="start": send(cid,f"Salom! Lug'atda {len(words)} ta so'z bor.\nInglizcha yoz: consequence\nO'zbekcha yoz: oqibat\nTest uchun: /test")
+    elif t=="test": send_quiz(cid)
+    elif t in rev: send(cid,f"{t} = {rev[t]}")
+    else:
+     k,v=find(t)
+     if v and k==t: send(cid,f"{t} = {v}")
+     elif v: send(cid,f"Balki {k} demoqchisan?\n{k} = {v}")
+     else:
+      m2=difflib.get_close_matches(t,rev.keys(),n=1,cutoff=0.8)
+      send(cid,f"Balki {m2[0]} demoqchisan?\n{m2[0]} = {rev[m2[0]]}" if m2 else "Bu so'z lug'atda yo'q ekan. Boshqa so'z yozib ko'r.")
   except Exception as e:
    print(e); time.sleep(3)
 threading.Thread(target=bot,daemon=True).start()
