@@ -42,6 +42,33 @@ def send_quiz(cid):
  colors=["🟢","🔴","🟡","🔵"]
  kb={"inline_keyboard":[[{"text":colors[i]+" "+o,"callback_data":o[:60]}] for i,o in enumerate(opts)]}
  send(cid,f"Test: {en} = ?",kb)
+
+extra_rev={"men":"i","sen":"you","u":"he/she","biz":"we","siz":"you","ular":"they","odamlar":"people","bolalar":"children","o'qiydi":"reads","oqiydi":"reads","o'qiyapti":"is reading","oqiyapti":"is reading","o'qiyman":"read","oqiyman":"read","yozadi":"writes","yozayapti":"is writing","boradi":"goes","borayapti":"is going","keladi":"comes","kelayapti":"is coming","ishlaydi":"works","ishlayapti":"is working","o'ynaydi":"plays","oynaydi":"plays","uxlaydi":"sleeps","yeydi":"eats","ichadi":"drinks","gapiradi":"speaks","tinglaydi":"listens","ko'radi":"sees","koradi":"sees","biladi":"knows","xohlaydi":"wants","sevadi":"loves","yashaydi":"lives","o'rganadi":"learns","organadi":"learns","o'rgatadi":"teaches","yuguradi":"runs","yuradi":"walks","o'tiradi":"sits","turadi":"stands","kuladi":"laughs","yig'laydi":"cries","yordam":"help","beradi":"gives","oladi":"takes","qiladi":"does","bo'ladi":"will be","boladi":"will be","edi":"was","ekan":"is","emas":"is not","yo'q":"no","bor":"there is","kerak":"need","mumkin":"can","hozir":"now","bugun":"today","ertaga":"tomorrow","kecha":"yesterday","har":"every","kuni":"day","maktabda":"at school","uyda":"at home","ishda":"at work","kitob":"book","inglizcha":"english","o'zbekcha":"uzbek"}
+def stem_uz(w):
+ if w in extra_rev: return extra_rev[w]
+ if w in rev: return rev[w]
+ for suf in ["lari","lar","ning","imiz","ingiz","lari","miz","ngiz","yapti","yapman","yapsan","moqda","gan","dim","ding","dik","di","adi","aydi","ydi","ni","ga","da","dan","im","ing","si","man","san","miz","siz"]:
+  if w.endswith(suf) and len(w)>len(suf)+2:
+   base=w[:-len(suf)]
+   for b in [base,base+"moq",base+"i",base+"ish"]:
+    if b in rev: return rev[b]
+    if b in extra_rev: return extra_rev[b]
+ return None
+def sentence(t):
+ toks=[x.strip(".,!?") for x in t.split() if x.strip(".,!?")]
+ uz_hits=sum(1 for x in toks if stem_uz(x))
+ en_hits=sum(1 for x in toks if x in words)
+ out=[]; lines=[]
+ if uz_hits>=en_hits:
+  for x in toks:
+   tr=stem_uz(x) or x
+   out.append(tr); lines.append(f"{x} = {tr}")
+ else:
+  for x in toks:
+   k,v=find(x)
+   tr=v.split(",")[0] if v else x
+   out.append(tr); lines.append(f"{x} = {tr}")
+ return " ".join(out).capitalize()+"\n\n"+"\n".join(lines)
 menu={"keyboard":[[{"text":"📚 So'z qidirish"},{"text":"🎯 Test"}],[{"text":"🎲 Tasodifiy so'z"}]],"resize_keyboard":True}
 def bot():
  offset=None
@@ -65,6 +92,7 @@ def bot():
     elif "tasodifiy" in t:
      en=random.choice(list(words.keys())); send(cid,f"🎲 {en} = {words[en]}",menu)
     elif t=="test" or "🎯" in t: send_quiz(cid)
+    elif " " in t and t not in words and t not in rev: send(cid,sentence(t),menu)
     elif t in rev: send(cid,f"{t} = {rev[t]}")
     else:
      k,v=find(t)
