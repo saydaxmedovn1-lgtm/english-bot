@@ -42,6 +42,7 @@ def send_quiz(cid):
  colors=["🟢","🔴","🟡","🔵"]
  kb={"inline_keyboard":[[{"text":colors[i]+" "+o,"callback_data":o[:60]}] for i,o in enumerate(opts)]}
  send(cid,f"Test: {en} = ?",kb)
+menu={"keyboard":[[{"text":"📚 So'z qidirish"},{"text":"🎯 Test"}],[{"text":"🎲 Tasodifiy so'z"}]],"resize_keyboard":True}
 def bot():
  offset=None
  while True:
@@ -59,8 +60,11 @@ def bot():
      continue
     m=u.get("message",{}); cid=m.get("chat",{}).get("id"); t=m.get("text","").strip().lower().strip("/")
     if not cid or not t: continue
-    if t=="start": send(cid,f"Salom! Lug'atda {len(words)} ta so'z bor.\nInglizcha yoz: consequence\nO'zbekcha yoz: oqibat\nTest uchun: /test")
-    elif t=="test": send_quiz(cid)
+    if t=="start": send(cid,f"Salom! Lug'atda {len(words)} ta so'z bor.\nInglizcha yoz: consequence\nO'zbekcha yoz: oqibat",menu)
+    elif "so'z qidirish" in t: send(cid,"So'z yoz, masalan: consequence yoki oqibat",menu)
+    elif "tasodifiy" in t:
+     en=random.choice(list(words.keys())); send(cid,f"🎲 {en} = {words[en]}",menu)
+    elif t=="test" or "🎯" in t: send_quiz(cid)
     elif t in rev: send(cid,f"{t} = {rev[t]}")
     else:
      k,v=find(t)
