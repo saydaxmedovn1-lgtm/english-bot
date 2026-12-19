@@ -86,6 +86,8 @@ def sentence(t):
    out.append(tr); lines.append(f"{x} = {tr}")
  return " ".join(out).capitalize()+"\n\n"+"\n".join(lines)
 menu={"keyboard":[[{"text":"📚 So'z qidirish"},{"text":"🎯 Test"}],[{"text":"🎲 Tasodifiy so'z"}]],"resize_keyboard":True}
+try: USERS=set(open("users.txt").read().split())
+except: USERS=set()
 def bot():
  offset=None
  while True:
@@ -103,7 +105,10 @@ def bot():
      continue
     m=u.get("message",{}); cid=m.get("chat",{}).get("id"); t=m.get("text","").strip().lower().strip("/")
     if not cid or not t: continue
-    if t=="start": send(cid,f"Salom! Lug'atda {len(words)} ta so'z bor.\nInglizcha yoz: consequence\nO'zbekcha yoz: oqibat",menu)
+    if str(cid) not in USERS:
+     USERS.add(str(cid)); open("users.txt","a").write(str(cid)+"\n")
+    if t in ("odamlar","/odamlar","stats"): send(cid,f"👥 Botga {len(USERS)} ta odam kirgan",menu)
+    elif t=="start": send(cid,f"Salom! Lug'atda {len(words)} ta so'z bor.\nInglizcha yoz: consequence\nO'zbekcha yoz: oqibat",menu)
     elif "so'z qidirish" in t: send(cid,"So'z yoz, masalan: consequence yoki oqibat",menu)
     elif "tasodifiy" in t:
      en=random.choice(list(words.keys())); send(cid,f"🎲 {en} = {words[en]}",menu)
