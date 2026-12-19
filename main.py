@@ -39,7 +39,8 @@ def send_quiz(cid):
   if o not in opts: opts.append(o)
  random.shuffle(opts)
  quiz[cid]=(en,correct)
- kb={"inline_keyboard":[[{"text":o,"callback_data":o[:60]}] for o in opts]}
+ colors=["🟢","🔴","🟡","🔵"]
+ kb={"inline_keyboard":[[{"text":colors[i]+" "+o,"callback_data":o[:60]}] for i,o in enumerate(opts)]}
  send(cid,f"Test: {en} = ?",kb)
 def bot():
  offset=None
@@ -53,7 +54,7 @@ def bot():
      requests.post(URL+"answerCallbackQuery",json={"callback_query_id":cq["id"]})
      if cid in quiz:
       en,correct=quiz[cid]
-      send(cid,"Togri! 🎉 "+en+" = "+correct if ans==correct else "Xato. "+en+" = "+correct)
+      send(cid,"🟢 Togri! 🎉 "+en+" = "+correct if ans==correct else "🔴 Xato. "+en+" = "+correct)
       send_quiz(cid)
      continue
     m=u.get("message",{}); cid=m.get("chat",{}).get("id"); t=m.get("text","").strip().lower().strip("/")
