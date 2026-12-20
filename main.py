@@ -219,6 +219,9 @@ def ai_answer(q,cid=None):
  low=q.lower().strip()
  if low in words: return low+" = "+words[low]
  if low in rev: return low+" = "+rev[low]
+ if "nechta" in low and any(w in low for w in ["soz","so'z","words","lugat","lug'at"]): return f"Botda {len(words)} ta so'z bor 📚"
+ if "nechta" in low and any(w in low for w in ["odam","foydalanuvchi","user"]): return f"Botga {len(USERS)+4} ta odam kirgan 👥"
+ if "premium" in low and any(w in low for w in ["nech","narx","qancha"]): return "Premium 1 oyga 50 Stars ⭐"
  if "kimman" in low or "men kim" in low: return f"Siz {NAMES.get(cid,'foydalanuvchi')}siz 😊 Bu botning egasisiz." if cid==8151842413 else f"Siz {NAMES.get(cid,'foydalanuvchi')}siz 😊"
  if "nma yozi" in low or "nima yoz" in low or "yban" in low: return "Kechirasiz 😅 Endi aniq javob beraman. Savolingizni yozing."
  if "javob bera" in low or "savol" in low and "olasan" in low: return "Ha, albatta 😊 Savolingizni yozing, javob beraman."
@@ -290,8 +293,8 @@ def ai_answer(q,cid=None):
   import urllib.parse
   hist=HISTORY.get(cid,[])[-6:] if cid else []
   msgs=[{"role":"system","content":"Sen foydalanuvchining yordamchisan, isming My English Dictionary. O'zbek tilida qisqa, aniq suhbat qiling. sizlab murojaat qil, qisqa 2-3 gap yoz. Ingliz tili savoli bo'lsa misol bilan tushuntir. Oldingi gaplarni eslab qol."}]+hist+[{"role":"user","content":q}]
-  endpoints=[("https://text.pollinations.ai/openai","openai-fast"),("https://api.llm7.io/v1/chat/completions","gpt-oss:20b"),("https://api.kilo.ai/api/gateway/chat/completions","nvidia/nemotron-3.5-lightning:free"),("https://api.free.ai/v1/chat/completions","qwen25-vl")]
-  for url,model in endpoints[:3]:
+  endpoints=[("https://api.kilo.ai/api/gateway/chat/completions","nvidia/nemotron-3.5-lightning:free"),("https://api.llm7.io/v1/chat/completions","gpt-oss:20b"),("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions","Meta-Llama-3_3-70B-Instruct"),("https://text.pollinations.ai/openai","openai-fast")]
+  for url,model in endpoints[:4]:
    try:
     r=requests.post(url,json={"model":model,"messages":msgs},timeout=30)
     t=r.json()["choices"][0]["message"]["content"].strip()
@@ -305,9 +308,9 @@ def ai_answer(q,cid=None):
   r=requests.get("https://text.pollinations.ai/"+_up.quote("Sen ozbek tilida gaplashadigan dostsan. Qisqa javob ber: "+q),timeout=5)
   if r.ok and len(r.text.strip())>2: return r.text.strip()[:1000]
  except Exception as e: print(e)
- ens=[w.strip("?.,") for w in low.split() if w.strip("?.,") in words]
+ ens=[w.strip("?.,") for w in low.split() if w.strip("?.,") in words] if any(w in low for w in ["degani","manosi","ma'nosi","tarjima"]) else []
  if ens: return "\n".join(w+" = "+words[w] for w in ens[:3])
- uzs=[w.strip("?.,") for w in low.split() if w.strip("?.,") in rev]
+ uzs=[w.strip("?.,") for w in low.split() if w.strip("?.,") in rev] if any(w in low for w in ["degani","manosi","tarjima"]) else []
  if uzs: return "\n".join(w+" = "+rev[w] for w in uzs[:3])
  return "Qiziq 😊 Batafsilroq yozing, gaplashamiz."
 def process(u):
