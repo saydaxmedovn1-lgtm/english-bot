@@ -77,7 +77,7 @@ def send_quiz(cid):
  kb={"inline_keyboard":[[{"text":colors[i]+" "+o,"callback_data":(f"ans:{o}")[:64]}] for i,o in enumerate(opts)]}
  send(cid,f"🎯 {lvl} Test: {en} = ?"+chr(10)+f"🏆 Hisob: {SCORE.get(cid,0)} | ✅ To'g'ri: {CORRECT_COUNT.get(cid,0)}",kb)
 
-extra_rev={"men":"i","sen":"you","u":"he/she","biz":"we","siz":"you","ular":"they","odamlar":"people","bolalar":"children","o'qiydi":"reads","oqiydi":"reads","o'qiyapti":"is reading","oqiyapti":"is reading","o'qiyman":"read","oqiyman":"read","yozadi":"writes","yozayapti":"is writing","boradi":"goes","borayapti":"is going","keladi":"comes","kelayapti":"is coming","ishlaydi":"works","ishlayapti":"is working","o'ynaydi":"plays","oynaydi":"plays","uxlaydi":"sleeps","yeydi":"eats","ichadi":"drinks","gapiradi":"speaks","tinglaydi":"listens","ko'radi":"sees","koradi":"sees","biladi":"knows","xohlaydi":"wants","sevadi":"loves","yashaydi":"lives","o'rganadi":"learns","organadi":"learns","o'rgatadi":"teaches","yuguradi":"runs","yuradi":"walks","o'tiradi":"sits","turadi":"stands","kuladi":"laughs","yig'laydi":"cries","yordam":"help","beradi":"gives","oladi":"takes","qiladi":"does","bo'ladi":"will be","boladi":"will be","edi":"was","ekan":"is","emas":"is not","yo'q":"no","bor":"there is","kerak":"need","mumkin":"can","hozir":"now","bugun":"today","ertaga":"tomorrow","kecha":"yesterday","har":"every","kuni":"day","maktabda":"at school","uyda":"at home","ishda":"at work","kitob":"book","inglizcha":"english","o'zbekcha":"uzbek"}
+extra_rev={"man":"i","odamman":"am a person","odam":"person","ukam":"my brother","ulam":"my brother","akam":"my brother","opam":"my sister","singlim":"my sister","chiroyli":"beautiful","aqlli":"smart","juda":"very","kecha":"yesterday","qoydim":"put","qo'ydim":"put","chichib":"pooped","yaxshiman":"am fine","xursandman":"am happy","charchadim":"am tired","ochman":"am hungry","studentman":"am a student","oquvchiman":"am a student","men":"i","sen":"you","u":"he/she","biz":"we","siz":"you","ular":"they","odamlar":"people","bolalar":"children","o'qiydi":"reads","oqiydi":"reads","o'qiyapti":"is reading","oqiyapti":"is reading","o'qiyman":"read","oqiyman":"read","yozadi":"writes","yozayapti":"is writing","boradi":"goes","borayapti":"is going","keladi":"comes","kelayapti":"is coming","ishlaydi":"works","ishlayapti":"is working","o'ynaydi":"plays","oynaydi":"plays","uxlaydi":"sleeps","yeydi":"eats","ichadi":"drinks","gapiradi":"speaks","tinglaydi":"listens","ko'radi":"sees","koradi":"sees","biladi":"knows","xohlaydi":"wants","sevadi":"loves","yashaydi":"lives","o'rganadi":"learns","organadi":"learns","o'rgatadi":"teaches","yuguradi":"runs","yuradi":"walks","o'tiradi":"sits","turadi":"stands","kuladi":"laughs","yig'laydi":"cries","yordam":"help","beradi":"gives","oladi":"takes","qiladi":"does","bo'ladi":"will be","boladi":"will be","edi":"was","ekan":"is","emas":"is not","yo'q":"no","bor":"there is","kerak":"need","mumkin":"can","hozir":"now","bugun":"today","ertaga":"tomorrow","kecha":"yesterday","har":"every","kuni":"day","maktabda":"at school","uyda":"at home","ishda":"at work","kitob":"book","inglizcha":"english","o'zbekcha":"uzbek"}
 def stem_uz(w):
  if w in extra_rev: return extra_rev[w]
  if w in rev: return rev[w]
@@ -110,13 +110,23 @@ def sentence(t):
  out=[]; lines=[]
  if uz_hits>=en_hits:
   for x in toks:
-   tr=stem_uz(x) or x
+   tr=stem_uz(x)
+   if not tr:
+    for suf,be in [("man","am"),("san","are"),("miz","are"),("siz","are")]:
+     if x.endswith(suf) and len(x)>len(suf)+2:
+      base=stem_uz(x[:-len(suf)]) or rev.get(x[:-len(suf)])
+      if base: tr=be+" a "+base if suf=="man" else be+" "+base; break
+   tr=tr or x
    out.append(tr); lines.append(f"{x} = {tr}")
  else:
   for x in toks:
    k,v=find(x)
    tr=v.split(",")[0] if v else x
    out.append(tr); lines.append(f"{x} = {tr}")
+ if toks and toks[0] in ("man","men") and toks[-1].endswith("man") and len(toks)>2:
+  mid=[stem_uz(x) or x for x in toks[1:-1]]
+  noun=stem_uz(toks[-1][:-3]) or rev.get(toks[-1][:-3],toks[-1][:-3])
+  return "I am "+" ".join(mid)+" "+noun+"\n\n"+"\n".join(lines)
  return " ".join(out).capitalize()+"\n\n"+"\n".join(lines)
 menu={"keyboard":[[{"text":"📚 So'z qidirish"},{"text":"🎯 Test"}],[{"text":"🎲 Tasodifiy so'z"},{"text":"🤖 Bot bilan suhbat"}],[{"text":"✍️ Xatoni tuzat"},{"text":"⭐ Premium"}]],"resize_keyboard":True}
 try: USERS=set(open("users.txt").read().split())
