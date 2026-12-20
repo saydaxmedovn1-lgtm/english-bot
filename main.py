@@ -91,12 +91,30 @@ except: USERS=set()
 CHAT=set()
 def ai_answer(q):
  low=q.lower()
+ # tarjima savollari
+ import re as _re
+ m=_re.match(r"(.+?)\s+(ingliz tiliga tarjima qil|inglizchaga tarjima qil|inglizchasi nima|ingliz tilida nima|degani nima|nima degani|tarjima qil)$",low)
+ if m:
+  w=m.group(1).strip()
+  if w in rev: return f"{w} = {rev[w]}"
+  if w in words: return f"{w} = {words[w]}"
+  return sentence(w)
+ if "tarjima" in low:
+  w=low.replace("tarjima qil","").replace("tarjima","").strip()
+  if w: return sentence(w)
  if low in ("salom","assalomu alaykum","hi","hello"): return "Salom! 👋 Qandaysan? Savolingni yoz."
  if "qandaysan" in low: return "Yaxshi 😎 Sen qandaysan?"
  if "isming" in low: return "Ismim My English Dictionary 🤖"
- GRAMMAR={"present simple":"Present Simple — har kuni bo'ladigan ish.\nI/You/We/They + verb: I play.\nHe/She/It + verb+s: He plays.\nMisol: She reads every day.","past simple":"Past Simple — o'tib ketgan ish.\nVerb+ed: play → played.\nMisol: I played yesterday. (Kecha o'ynadim)","future simple":"Future Simple — kelajak.\nwill + verb: I will go. (Men boraman)","present continuous":"Present Continuous — hozir bo'lyapti.\nam/is/are + verb+ing: I am reading. (O'qiyapman)","past continuous":"Past Continuous — o'tmishda bo'layotgan edi.\nwas/were + verb+ing: I was sleeping.","present perfect":"Present Perfect — bo'lib bo'lgan, natijasi bor.\nhave/has + verb3: I have finished.","to be":"To be = bo'lmoq.\nI am, He/She/It is, You/We/They are.\nMisol: I am a student.","article":"A/An — bitta narsa: a book, an apple.\nThe — aniq narsa: the book (o'sha kitob).","modal":"Can = qila olmoq: I can swim.\nMust = kerak/shart: You must study.\nShould = kerak (maslahat): You should rest.","comparative":"Qiyoslash: big → bigger → the biggest.\nMisol: He is taller than me.","passive":"Passive — ish kim tomonidan qilingani muhim emas.\nbe + verb3: The house was built.","conditional":"If — agar.\nIf it rains, I will stay home. (Yomg'ir yog'sa, uyda qolaman)","plural":"Ko'plik: book → books, box → boxes, child → children.","pronoun":"I=men, you=sen, he=u (erkak), she=u (ayol), it=u (narsa), we=biz, they=ular."}
+ GRAMMAR={"present simple":"Present Simple — har kuni bo'ladigan ish.\nI/You/We/They + verb: I play.\nHe/She/It + verb+s: He plays.\nMisol: She reads every day.","past simple":"Past Simple — o'tib ketgan ish.\nVerb+ed: play → played.\nMisol: I played yesterday. (Kecha o'ynadim)","future simple":"Future Simple — kelajak.\nwill + verb: I will go. (Men boraman)","present continuous":"Present Continuous — hozir bo'lyapti.\nam/is/are + verb+ing: I am reading. (O'qiyapman)","past continuous":"Past Continuous — o'tmishda bo'layotgan edi.\nwas/were + verb+ing: I was sleeping.","present perfect":"Present Perfect — bo'lib bo'lgan, natijasi bor.\nhave/has + verb3: I have finished.","to be":"To be = bo'lmoq.\nI am, He/She/It is, You/We/They are.\nMisol: I am a student.","article":"A/An — bitta narsa: a book, an apple.\nThe — aniq narsa: the book (o'sha kitob).","modal":"Can = qila olmoq: I can swim.\nMust = kerak/shart: You must study.\nShould = kerak (maslahat): You should rest.","comparative":"Qiyoslash: big → bigger → the biggest.\nMisol: He is taller than me.","passive":"Passive — ish kim tomonidan qilingani muhim emas.\nbe + verb3: The house was built.","conditional":"If — agar.\nIf it rains, I will stay home. (Yomg'ir yog'sa, uyda qolaman)","plural":"Ko'plik: book → books, box → boxes, child → children.","future continuous":"Future Continuous — kelajakda bo'layotgan bo'ladi.\nwill be + verb+ing: I will be studying.","question":"Savol yasash: Do you like it? / Does he play? / Did you go?","negative":"Inkor: I don't know. He doesn't play. I didn't go.","there is":"There is = bor (bitta): There is a book.\nThere are = bor (ko'p): There are books.","some any":"Some — tasdiqda: I have some money.\nAny — savol/inkorda: Do you have any money?","much many":"Many — sanaladigan: many books.\nMuch — sanalmaydigan: much water.","preposition":"In = ichida, on = ustida, at = da (joy/vaqt), under = ostida, behind = orqasida.","adjective":"Sifat tartibi: a big red car. Avval o'lcham, keyin rang.","adverb":"Ravish: quickly = tezda, slowly = sekin, usually = odatda.","gerund":"Verb+ing ot bo'ladi: Swimming is fun. I like reading.","infinitive":"To + verb: I want to go. (Bormoqchiman)","reported speech":"Reported speech: He said that he was busy.","relative clause":"Who = kim (odam), which = qaysi (narsa), where = qayerda.","used to":"Used to — oldin qilardim: I used to play football.","have to":"Have to = kerak/shart: I have to go. (Ketishim kerak)","going to":"Going to — reja: I am going to study. (O'qimoqchiman)","how to learn":"Ingliz tilini o'rganish: har kuni 10 ta so'z, 15 daqiqa gapirish, film subtitr bilan ko'rish.","ielts":"IELTS — ingliz tili imtihoni: Listening, Reading, Writing, Speaking. 0-9 ball.","speaking":"Gapirish uchun: har kuni ovoz chiqarib o'qi, o'zing bilan inglizcha gaplash, xatodan qo'rqma.","pronoun":"I=men, you=sen, he=u (erkak), she=u (ayol), it=u (narsa), we=biz, they=ular."}
  for k,v in GRAMMAR.items():
   if k in low: return v
+ import os
+ key=os.environ.get("GEMINI_KEY","")
+ if key:
+  try:
+   r=requests.post("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key="+key,json={"contents":[{"parts":[{"text":"Sen ingliz tili ustozisan. O'zbek tilida sodda, aniq tushuntir, inglizcha misol ber. Savol: "+q}]}]},timeout=25)
+   return r.json()["candidates"][0]["content"]["parts"][0]["text"][:1500]
+  except Exception as e: print(e)
  try:
   import urllib.parse
   p=urllib.parse.quote("Sen ingliz tili ustozisan. O'zbek tilida sodda tushuntir, inglizcha misol ham ber. Savol: "+q)
