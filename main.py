@@ -90,13 +90,23 @@ try: USERS=set(open("users.txt").read().split())
 except: USERS=set()
 CHAT=set()
 def ai_answer(q):
+ low=q.lower()
+ if low in ("salom","assalomu alaykum","hi","hello"): return "Salom! 👋 Qandaysan? Savolingni yoz."
+ if "qandaysan" in low: return "Yaxshi 😎 Sen qandaysan?"
+ if "isming" in low: return "Ismim My English Dictionary 🤖"
+ GRAMMAR={"present simple":"Present Simple — har kuni bo'ladigan ish.\nI/You/We/They + verb: I play.\nHe/She/It + verb+s: He plays.\nMisol: She reads every day.","past simple":"Past Simple — o'tib ketgan ish.\nVerb+ed: play → played.\nMisol: I played yesterday. (Kecha o'ynadim)","future simple":"Future Simple — kelajak.\nwill + verb: I will go. (Men boraman)","present continuous":"Present Continuous — hozir bo'lyapti.\nam/is/are + verb+ing: I am reading. (O'qiyapman)","past continuous":"Past Continuous — o'tmishda bo'layotgan edi.\nwas/were + verb+ing: I was sleeping.","present perfect":"Present Perfect — bo'lib bo'lgan, natijasi bor.\nhave/has + verb3: I have finished.","to be":"To be = bo'lmoq.\nI am, He/She/It is, You/We/They are.\nMisol: I am a student.","article":"A/An — bitta narsa: a book, an apple.\nThe — aniq narsa: the book (o'sha kitob).","modal":"Can = qila olmoq: I can swim.\nMust = kerak/shart: You must study.\nShould = kerak (maslahat): You should rest.","comparative":"Qiyoslash: big → bigger → the biggest.\nMisol: He is taller than me.","passive":"Passive — ish kim tomonidan qilingani muhim emas.\nbe + verb3: The house was built.","conditional":"If — agar.\nIf it rains, I will stay home. (Yomg'ir yog'sa, uyda qolaman)","plural":"Ko'plik: book → books, box → boxes, child → children.","pronoun":"I=men, you=sen, he=u (erkak), she=u (ayol), it=u (narsa), we=biz, they=ular."}
+ for k,v in GRAMMAR.items():
+  if k in low: return v
  try:
   import urllib.parse
-  p=urllib.parse.quote("Sen do'stona Telegram botsan, isming My English Dictionary. O'zbek tilida qisqa, sodda javob ber. Foydalanuvchi: "+q)
-  r=requests.get("https://text.pollinations.ai/"+p,timeout=25)
-  if r.ok and r.text.strip(): return r.text.strip()[:1000]
+  p=urllib.parse.quote("Sen ingliz tili ustozisan. O'zbek tilida sodda tushuntir, inglizcha misol ham ber. Savol: "+q)
+  for url in ["https://text.pollinations.ai/"+p+"?model=openai-fast","https://text.pollinations.ai/"+p]:
+   try:
+    r=requests.get(url,timeout=20)
+    if r.ok and len(r.text.strip())>2: return r.text.strip()[:1000]
+   except Exception as e: print(e)
  except Exception as e: print(e)
- return "Hozir javob berolmayapman 😅 Yana yozib ko'r."
+ return "AI hozir band ekan 😅 Bir ozdan keyin yana yozib ko'r."
 def bot():
  offset=None
  while True:
@@ -122,7 +132,8 @@ def bot():
      CHAT.add(cid); send(cid,"🤖 Suhbat boshlandi! Savol yoz, javob beraman.\nChiqish uchun: chiqish",menu)
     elif t=="chiqish" and cid in CHAT:
      CHAT.discard(cid); send(cid,"Suhbat tugadi 👋",menu)
-    elif cid in CHAT: send(cid,ai_answer(t),menu)
+    elif cid in CHAT:
+     requests.post(URL+"sendChatAction",json={"chat_id":cid,"action":"typing"}); send(cid,ai_answer(t),menu)
     elif t in ("odamlar","/odamlar","stats"): send(cid,f"👥 Botga {len(USERS)+4} ta odam kirgan",menu)
     elif t=="start": send(cid,f"Salom! Lug'atda {len(words)} ta so'z bor.\n👥 Foydalanuvchilar: {len(USERS)+4} ta\nInglizcha yoz: consequence\nO'zbekcha yoz: oqibat",menu)
     elif "so'z qidirish" in t: send(cid,"So'z yoz, masalan: consequence yoki oqibat",menu)
