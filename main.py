@@ -1,4 +1,4 @@
-import os, requests, time, threading, difflib, random
+import os, requests, time, threading, difflib, random, datetime
 from flask import Flask
 TOKEN=os.environ["TOKEN"]
 URL=f"https://api.telegram.org/bot{TOKEN}/"
@@ -18,7 +18,7 @@ for en,uz in words.items():
   if part and part not in rev: rev[part]=en
 quiz={}
 STARS_TOTAL=[0]
-SCORE={}; LEVEL={}; PREMIUM=set(); AI_COUNT={}; CORRECT=set(); CORRECT_COUNT={}
+SCORE={}; NAMES={}; WRONG={}; REF={}; REF_BY={}; QUIZ_WRONG=set(); LEVEL={}; PREMIUM=set(); AI_COUNT={}; CORRECT=set(); CORRECT_COUNT={}
 LEVELS={"A1":(0,500),"A2":(500,1200),"B1":(1200,2200),"B2":(2200,3500),"C1":(3500,6000),"C2":(6000,12000)}
 def find(t):
  if t in words: return t,words[t]
@@ -39,6 +39,21 @@ def word_buttons(en):
  return {"inline_keyboard":[[{"text":"🔊 Talaffuz","callback_data":f"say:{en}"},{"text":"🔁 Sinonim","callback_data":f"syn:{en}"},{"text":"📝 Misol","callback_data":f"ex:{en}"}]]}
 def send_word(cid,en):
  send(cid,f"{en} = {words.get(en,'')}",word_buttons(en))
+def daily_word():
+ keys=list(words.keys()); return keys[datetime.date.today().toordinal()%len(keys)]
+def send_daily(cid):
+ send(cid,"📅 Kunlik so'z:"); send_word(cid,daily_word())
+def daily_loop():
+ while True:
+  today=str(datetime.date.today())
+  try: last=open("daily.txt").read().strip()
+  except: last=""
+  if last!=today:
+   open("daily.txt","w").write(today)
+   for uid in list(USERS):
+    try: send_daily(int(uid))
+    except Exception as e: print(e)
+  time.sleep(3600)
 def synonyms(en):
  try:
   r=requests.get("https://api.datamuse.com/words",params={"rel_syn":en,"max":8},timeout=10)
@@ -62,10 +77,11 @@ def pronounce(cid,en):
 def send_level_menu(cid):
  kb={"inline_keyboard":[[{"text":k,"callback_data":f"lvl:{k}"} for k in list(LEVELS)[i:i+3]] for i in range(0,6,3)]}
  send(cid,"Darajangni tanla (hozirgi: "+LEVEL.get(cid,"A1")+")"+chr(10)+f"🏆 Hisob: {SCORE.get(cid,0)} | ✅ To'g'ri: {CORRECT_COUNT.get(cid,0)}",kb)
-def send_quiz(cid):
+def send_quiz(cid,only=None):
  lvl=LEVEL.get(cid,"A1"); a,b=LEVELS.get(lvl,(0,500))
- pool=list(words.keys())[a:b] or list(words.keys())[:4000]
+ pool=[w for w in only if w in words] if only else (list(words.keys())[a:b] or list(words.keys())[:4000])
  en=random.choice(pool)
+ if only: pool=list(words.keys())[:4000]
  correct=words[en].split(",")[0].strip()
  opts=[correct]
  while len(opts)<4:
@@ -73,6 +89,8 @@ def send_quiz(cid):
   if o not in opts: opts.append(o)
  random.shuffle(opts)
  quiz[cid]=(en,correct)
+ if only: QUIZ_WRONG.add(cid)
+ else: QUIZ_WRONG.discard(cid)
  colors=["🟢","🔴","🟡","🔵"]
  kb={"inline_keyboard":[[{"text":colors[i]+" "+o,"callback_data":(f"ans:{o}")[:64]}] for i,o in enumerate(opts)]}
  send(cid,f"🎯 {lvl} Test: {en} = ?"+chr(10)+f"🏆 Hisob: {SCORE.get(cid,0)} | ✅ To'g'ri: {CORRECT_COUNT.get(cid,0)}",kb)
@@ -128,7 +146,7 @@ def sentence(t):
   noun=stem_uz(toks[-1][:-3]) or rev.get(toks[-1][:-3],toks[-1][:-3])
   return "I am "+" ".join(mid)+" "+noun+"\n\n"+"\n".join(lines)
  return " ".join(out).capitalize()+"\n\n"+"\n".join(lines)
-menu={"keyboard":[[{"text":"📚 So'z qidirish"},{"text":"🎯 Test"}],[{"text":"🎲 Tasodifiy so'z"},{"text":"🤖 Bot bilan suhbat"}],[{"text":"✍️ Xatoni tuzat"},{"text":"⭐ Premium"}]],"resize_keyboard":True}
+menu={"keyboard":[[{"text":"📚 So'z qidirish"},{"text":"🎯 Test"}],[{"text":"🎲 Tasodifiy so'z"},{"text":"🤖 Bot bilan suhbat"}],[{"text":"✍️ Xatoni tuzat"},{"text":"⭐ Premium"}],[{"text":"📅 Kunlik so'z"},{"text":"🏆 Reyting"}],[{"text":"🔁 Xato so'zlar"},{"text":"👥 Do'st chaqirish"}]],"resize_keyboard":True}
 try: USERS=set(open("users.txt").read().split())
 except: USERS=set()
 CHAT=set()
@@ -186,7 +204,7 @@ def bot():
    for u in r.json().get("result",[]):
     offset=u["update_id"]+1
     if "callback_query" in u:
-     cq=u["callback_query"]; cid=cq["message"]["chat"]["id"]; data=cq.get("data","")
+     cq=u["callback_query"]; cid=cq["message"]["chat"]["id"]; data=cq.get("data",""); NAMES[cid]=cq.get("from",{}).get("first_name","") or NAMES.get(cid,"Foydalanuvchi")
      requests.post(URL+"answerCallbackQuery",json={"callback_query_id":cq["id"]})
      if data.startswith("lvl:"):
       LEVEL[cid]=data[4:]; send_quiz(cid)
@@ -199,10 +217,13 @@ def bot():
       ans=data[4:]; en,correct=quiz[cid]
       if ans==correct:
        SCORE[cid]=SCORE.get(cid,0)+10; CORRECT_COUNT[cid]=CORRECT_COUNT.get(cid,0)+1
+       if en in WRONG.get(cid,[]): WRONG[cid].remove(en)
        send(cid,"🟢 To'g'ri! 🎉 "+en+" = "+correct)
       else:
+       WRONG.setdefault(cid,[])
+       if en not in WRONG[cid]: WRONG[cid].append(en)
        ex=example(en); send(cid,"🔴 Xato.\n"+en+" = "+correct+("\n📝 "+ex if ex else ""))
-      send_quiz(cid)
+      send_quiz(cid,WRONG.get(cid) if cid in QUIZ_WRONG and WRONG.get(cid) else None)
      continue
     if "pre_checkout_query" in u:
      requests.post(URL+"answerPreCheckoutQuery",json={"pre_checkout_query_id":u["pre_checkout_query"]["id"],"ok":True}); continue
@@ -218,7 +239,24 @@ def bot():
      USERS.add(str(cid)); open("users.txt","a").write(str(cid)+"\n")
      if cid!=8151842413:
       fr=m.get("from",{}); send(8151842413,f"🆕 Yangi foydalanuvchi!\nIsmi: {fr.get('first_name','')} @{fr.get('username','yoq')}\nID: {cid}\n👥 Jami: {len(USERS)+4} ta")
-    if "bot bilan suhbat" in t:
+    NAMES[cid]=m.get("from",{}).get("first_name","") or NAMES.get(cid,"Foydalanuvchi")
+    if t.startswith("start ref_"):
+     try:
+      ref=int(t.split("ref_",1)[1].split()[0])
+      if ref!=cid and REF_BY.get(cid)!=ref:
+       REF_BY[cid]=ref; REF[ref]=REF.get(ref,0)+1
+       send(ref,f"👥 Do'sting {NAMES[cid]} botga qo'shildi! Takliflaring: {REF[ref]} ta 🎉")
+     except Exception as e: print(e)
+    if "kunlik so'z" in t: send_daily(cid)
+    elif "reyting" in t:
+     top=sorted(SCORE.items(),key=lambda x:x[1],reverse=True)[:10]
+     send(cid,"🏆 Reyting (top 10):\n"+("\n".join(f"{i}. {NAMES.get(k,'Foydalanuvchi')} — {CORRECT_COUNT.get(k,0)} ball" for i,(k,v) in enumerate(top,1)) if top else "Hali hech kim test ishlamagan. 🎯 Test bos!"),menu)
+    elif "xato so'zlar" in t:
+     if WRONG.get(cid): send(cid,f"🔁 Xato so'zlaring: {len(WRONG[cid])} ta. Qayta test qilamiz!"); send_quiz(cid,WRONG[cid])
+     else: send(cid,"🎉 Xato so'zlaring yo'q! Avval 🎯 Test ishla.",menu)
+    elif "chaqirish" in t:
+     send(cid,f"👥 Do'stlaringni chaqir!\nHavolang:\nhttps://t.me/myenglishessential_bot?start=ref_{cid}\n\nTaklif qilganlaring: {REF.get(cid,0)} ta",menu)
+    elif "bot bilan suhbat" in t:
      CHAT.add(cid); send(cid,"🤖 Suhbat boshlandi! Savol yoz, javob beraman.\nChiqish uchun: chiqish",menu)
     elif t=="chiqish" and cid in CHAT:
      CHAT.discard(cid); send(cid,"Suhbat tugadi 👋",menu)
@@ -236,7 +274,7 @@ def bot():
       AI_COUNT[cid]=AI_COUNT.get(cid,0)+1
       requests.post(URL+"sendChatAction",json={"chat_id":cid,"action":"typing"}); send(cid,ai_answer(t,cid),menu)
     elif t in ("odamlar","/odamlar","stats"): send(cid,f"👥 Botga {len(USERS)+4} ta odam kirgan",menu)
-    elif t=="start": send(cid,f"""👋 Salom! Men My English Dictionary botman!
+    elif t=="start" or t.startswith("start "): send(cid,f"""👋 Salom! Men My English Dictionary botman!
 
 📚 MEN NIMA QILAMAN?
 🇬🇧➡️🇺🇿 Inglizcha so'z yozsang — o'zbekchasini aytaman
@@ -296,5 +334,6 @@ def keepalive():
   except Exception as e: print(e)
 threading.Thread(target=keepalive,daemon=True).start()
 threading.Thread(target=bot,daemon=True).start()
+threading.Thread(target=daily_loop,daemon=True).start()
 if __name__=="__main__":
  app.run(host="0.0.0.0",port=int(os.environ.get("PORT",10000)))
