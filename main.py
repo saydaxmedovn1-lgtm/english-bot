@@ -10,12 +10,15 @@ words={}
 for p in DATA.split(";"):
  if ":" in p:
   k,v=p.split(":",1); words[k.strip()]=v.strip()
+words.update({"fly":"uchmoq, pashsha","cook":"pishirmoq, oshpaz","dance":"raqsga tushmoq, raqs","note":"yozuv, eslatma, nota","watch":"tomosha qilmoq, qo'l soati","can":"qila olmoq, banka (idish)","present":"hozirgi, sovg'a, taqdim etmoq","kind":"mehribon, tur","spring":"bahor, buloq, prujina","letter":"xat, harf","ring":"uzuk, jiringlamoq","date":"sana, xurmo, uchrashuv","rock":"tosh, qoya, tebranmoq","train":"poyezd, mashq qilmoq","book":"kitob, bron qilmoq","close":"yopmoq, yaqin","live":"yashamoq, jonli","bear":"ayiq, chidamoq","tear":"ko'z yoshi, yirtmoq","content":"mazmun, mamnun","record":"yozib olmoq, rekord, yozuv","desert":"cho'l, tashlab ketmoq","resume":"davom ettirmoq, rezyume","wound":"yara, yaralangan","does":"qiladi (he/she/it)","number":"son, raqam, sanamoq"})
 rev={}
 for en,uz in words.items():
  for part in uz.split(","):
   part=part.strip().lower()
   if part and part not in rev: rev[part]=en
 quiz={}
+SCORE={}; LEVEL={}; PREMIUM=set(); AI_COUNT={}; CORRECT=set(); CORRECT_COUNT={}
+LEVELS={"A1":(0,500),"A2":(500,1200),"B1":(1200,2200),"B2":(2200,3500),"C1":(3500,6000),"C2":(6000,12000)}
 def find(t):
  if t in words: return t,words[t]
  for suf in ["ies","es","s","ing","ed","er","est","ly"]:
@@ -31,18 +34,47 @@ def send(cid,text,markup=None):
  d={"chat_id":cid,"text":text}
  if markup: d["reply_markup"]=markup
  requests.post(URL+"sendMessage",json=d)
+def word_buttons(en):
+ return {"inline_keyboard":[[{"text":"🔊 Talaffuz","callback_data":f"say:{en}"},{"text":"🔁 Sinonim","callback_data":f"syn:{en}"},{"text":"📝 Misol","callback_data":f"ex:{en}"}]]}
+def send_word(cid,en):
+ send(cid,f"{en} = {words.get(en,'')}",word_buttons(en))
+def synonyms(en):
+ try:
+  r=requests.get("https://api.datamuse.com/words",params={"rel_syn":en,"max":8},timeout=10)
+  return [x["word"] for x in r.json()]
+ except Exception: return []
+def example(en):
+ try:
+  r=requests.get(f"https://api.dictionaryapi.dev/api/v2/entries/en/{en}",timeout=10)
+  for e in r.json():
+   for m in e.get("meanings",[]):
+    for d in m.get("definitions",[]):
+     if d.get("example"): return d["example"]
+ except Exception: pass
+ return ""
+def pronounce(cid,en):
+ try:
+  import urllib.parse
+  url="https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q="+urllib.parse.quote(en)
+  requests.post(URL+"sendAudio",json={"chat_id":cid,"audio":url,"title":en})
+ except Exception as e: print(e)
+def send_level_menu(cid):
+ kb={"inline_keyboard":[[{"text":k,"callback_data":f"lvl:{k}"} for k in list(LEVELS)[i:i+3]] for i in range(0,6,3)]}
+ send(cid,"Darajangni tanla (hozirgi: "+LEVEL.get(cid,"A1")+")"+chr(10)+f"🏆 Hisob: {SCORE.get(cid,0)} | ✅ To'g'ri: {CORRECT_COUNT.get(cid,0)}",kb)
 def send_quiz(cid):
- en=random.choice(list(words.keys())[:4000])
+ lvl=LEVEL.get(cid,"A1"); a,b=LEVELS.get(lvl,(0,500))
+ pool=list(words.keys())[a:b] or list(words.keys())[:4000]
+ en=random.choice(pool)
  correct=words[en].split(",")[0].strip()
  opts=[correct]
  while len(opts)<4:
-  o=random.choice(list(words.values())).split(",")[0].strip()
+  o=words[random.choice(pool)].split(",")[0].strip()
   if o not in opts: opts.append(o)
  random.shuffle(opts)
  quiz[cid]=(en,correct)
  colors=["🟢","🔴","🟡","🔵"]
- kb={"inline_keyboard":[[{"text":colors[i]+" "+o,"callback_data":o[:60]}] for i,o in enumerate(opts)]}
- send(cid,f"Test: {en} = ?",kb)
+ kb={"inline_keyboard":[[{"text":colors[i]+" "+o,"callback_data":(f"ans:{o}")[:64]}] for i,o in enumerate(opts)]}
+ send(cid,f"🎯 {lvl} Test: {en} = ?"+chr(10)+f"🏆 Hisob: {SCORE.get(cid,0)} | ✅ To'g'ri: {CORRECT_COUNT.get(cid,0)}",kb)
 
 extra_rev={"men":"i","sen":"you","u":"he/she","biz":"we","siz":"you","ular":"they","odamlar":"people","bolalar":"children","o'qiydi":"reads","oqiydi":"reads","o'qiyapti":"is reading","oqiyapti":"is reading","o'qiyman":"read","oqiyman":"read","yozadi":"writes","yozayapti":"is writing","boradi":"goes","borayapti":"is going","keladi":"comes","kelayapti":"is coming","ishlaydi":"works","ishlayapti":"is working","o'ynaydi":"plays","oynaydi":"plays","uxlaydi":"sleeps","yeydi":"eats","ichadi":"drinks","gapiradi":"speaks","tinglaydi":"listens","ko'radi":"sees","koradi":"sees","biladi":"knows","xohlaydi":"wants","sevadi":"loves","yashaydi":"lives","o'rganadi":"learns","organadi":"learns","o'rgatadi":"teaches","yuguradi":"runs","yuradi":"walks","o'tiradi":"sits","turadi":"stands","kuladi":"laughs","yig'laydi":"cries","yordam":"help","beradi":"gives","oladi":"takes","qiladi":"does","bo'ladi":"will be","boladi":"will be","edi":"was","ekan":"is","emas":"is not","yo'q":"no","bor":"there is","kerak":"need","mumkin":"can","hozir":"now","bugun":"today","ertaga":"tomorrow","kecha":"yesterday","har":"every","kuni":"day","maktabda":"at school","uyda":"at home","ishda":"at work","kitob":"book","inglizcha":"english","o'zbekcha":"uzbek"}
 def stem_uz(w):
@@ -85,7 +117,7 @@ def sentence(t):
    tr=v.split(",")[0] if v else x
    out.append(tr); lines.append(f"{x} = {tr}")
  return " ".join(out).capitalize()+"\n\n"+"\n".join(lines)
-menu={"keyboard":[[{"text":"📚 So'z qidirish"},{"text":"🎯 Test"}],[{"text":"🎲 Tasodifiy so'z"},{"text":"🤖 Bot bilan suhbat"}]],"resize_keyboard":True}
+menu={"keyboard":[[{"text":"📚 So'z qidirish"},{"text":"🎯 Test"}],[{"text":"🎲 Tasodifiy so'z"},{"text":"🤖 Bot bilan suhbat"}],[{"text":"✍️ Xatoni tuzat"},{"text":"⭐ Premium"}]],"resize_keyboard":True}
 try: USERS=set(open("users.txt").read().split())
 except: USERS=set()
 CHAT=set()
@@ -143,14 +175,30 @@ def bot():
    for u in r.json().get("result",[]):
     offset=u["update_id"]+1
     if "callback_query" in u:
-     cq=u["callback_query"]; cid=cq["message"]["chat"]["id"]; ans=cq.get("data","")
+     cq=u["callback_query"]; cid=cq["message"]["chat"]["id"]; data=cq.get("data","")
      requests.post(URL+"answerCallbackQuery",json={"callback_query_id":cq["id"]})
-     if cid in quiz:
-      en,correct=quiz[cid]
-      send(cid,"🟢 Togri! 🎉 "+en+" = "+correct if ans==correct else "🔴 Xato. "+en+" = "+correct)
+     if data.startswith("lvl:"):
+      LEVEL[cid]=data[4:]; send_quiz(cid)
+     elif data.startswith("say:"): pronounce(cid,data[4:])
+     elif data.startswith("syn:"):
+      en=data[4:]; syn=synonyms(en); send(cid,f"🔁 {en} sinonimlari: "+(", ".join(syn) if syn else "topilmadi"))
+     elif data.startswith("ex:"):
+      en=data[3:]; ex=example(en); send(cid,f"📝 {en}: "+(ex if ex else "misol topilmadi"))
+     elif data.startswith("ans:") and cid in quiz:
+      ans=data[4:]; en,correct=quiz[cid]
+      if ans==correct:
+       SCORE[cid]=SCORE.get(cid,0)+10; CORRECT_COUNT[cid]=CORRECT_COUNT.get(cid,0)+1
+       send(cid,"🟢 To'g'ri! 🎉 "+en+" = "+correct)
+      else:
+       ex=example(en); send(cid,"🔴 Xato.\n"+en+" = "+correct+("\n📝 "+ex if ex else ""))
       send_quiz(cid)
      continue
+    if "pre_checkout_query" in u:
+     requests.post(URL+"answerPreCheckoutQuery",json={"pre_checkout_query_id":u["pre_checkout_query"]["id"],"ok":True}); continue
     m=u.get("message",{}); cid=m.get("chat",{}).get("id"); t=m.get("text","").strip().lower().strip("/")
+    if "successful_payment" in m:
+     if cid: PREMIUM.add(cid); send(cid,"⭐ Premium yoqildi!",menu)
+     continue
     if not cid or not t: continue
     if str(cid) not in USERS:
      USERS.add(str(cid)); open("users.txt","a").write(str(cid)+"\n")
@@ -160,19 +208,31 @@ def bot():
      CHAT.add(cid); send(cid,"🤖 Suhbat boshlandi! Savol yoz, javob beraman.\nChiqish uchun: chiqish",menu)
     elif t=="chiqish" and cid in CHAT:
      CHAT.discard(cid); send(cid,"Suhbat tugadi 👋",menu)
+    elif "⭐" in t or t=="premium":
+     send(cid,"🆓 Bepul:\n• 50,000 so'z\n• 🎯 Test\n• Kuniga 20 ta AI javob\n\n⭐ Premium:\n• Cheksiz AI\n• ✍️ Xato tuzatish\n\nNarxi: 50 ⭐ / 1 oy",menu)
+     requests.post(URL+"sendInvoice",json={"chat_id":cid,"title":"⭐ Premium","description":"Premium 1 oy: cheksiz AI va xato tuzatish","payload":"premium_month","provider_token":"","currency":"XTR","prices":[{"label":"Premium 1 oy","amount":50}]})
+    elif "xatoni tuzat" in t:
+     CORRECT.add(cid); send(cid,"✍️ Inglizcha gap yoz, xatosini tuzataman.",menu)
+    elif cid in CORRECT:
+     CORRECT.discard(cid); requests.post(URL+"sendChatAction",json={"chat_id":cid,"action":"typing"}); send(cid,ai_answer("Bu inglizcha gapni tuzat, xatoni o'zbekcha tushuntir: "+t,cid),menu)
     elif cid in CHAT:
-     requests.post(URL+"sendChatAction",json={"chat_id":cid,"action":"typing"}); send(cid,ai_answer(t,cid),menu)
+     if AI_COUNT.get(cid,0)>=20 and cid not in PREMIUM:
+      send(cid,"🤖 Kunlik 20 ta bepul AI limiti tugadi. Cheksiz AI uchun ⭐ Premium ol!",menu)
+     else:
+      AI_COUNT[cid]=AI_COUNT.get(cid,0)+1
+      requests.post(URL+"sendChatAction",json={"chat_id":cid,"action":"typing"}); send(cid,ai_answer(t,cid),menu)
     elif t in ("odamlar","/odamlar","stats"): send(cid,f"👥 Botga {len(USERS)+4} ta odam kirgan",menu)
     elif t=="start": send(cid,f"Salom! Lug'atda {len(words)} ta so'z bor.\n👥 Foydalanuvchilar: {len(USERS)+4} ta\nInglizcha yoz: consequence\nO'zbekcha yoz: oqibat",menu)
     elif "so'z qidirish" in t: send(cid,"So'z yoz, masalan: consequence yoki oqibat",menu)
     elif "tasodifiy" in t:
-     en=random.choice(list(words.keys())[:4000]); send(cid,f"🎲 {en} = {words[en]}",menu)
-    elif t=="test" or "🎯" in t: send_quiz(cid)
+     en=random.choice(list(words.keys())[:4000]); send_word(cid,en)
+    elif t=="test" or "🎯" in t: send_level_menu(cid)
     elif " " in t and t not in words and t not in rev: send(cid,sentence(t),menu)
+    elif t in words: send_word(cid,t)
     elif t in rev: send(cid,f"{t} = {rev[t]}")
     else:
      k,v=find(t)
-     if v and k==t: send(cid,f"{t} = {v}")
+     if v and k==t: send_word(cid,k)
      elif v: send(cid,f"Balki {k} demoqchisan?\n{k} = {v}")
      else:
       m2=difflib.get_close_matches(t,rev.keys(),n=1,cutoff=0.8)
