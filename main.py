@@ -131,7 +131,7 @@ def send_quiz(cid,only=None):
  kb={"inline_keyboard":[[{"text":colors[i]+" "+o,"callback_data":(f"ans:{o}")[:64]}] for i,o in enumerate(opts)]}
  send(cid,f"🎯 {lvl} Test: {en} = ?"+chr(10)+f"🏆 Hisob: {SCORE.get(cid,0)} | ✅ To'g'ri: {CORRECT_COUNT.get(cid,0)}",kb)
 
-extra_rev={"bolishiga qaramasdan":"despite being","qaramasdan":"despite","bolishiga":"being","kichkina":"small","katta bolishiga qaramasdan":"despite being big","man":"i","odamman":"am a person","odam":"person","ukam":"my brother","ulam":"my brother","akam":"my brother","opam":"my sister","singlim":"my sister","chiroyli":"beautiful","aqlli":"smart","juda":"very","kecha":"yesterday","qoydim":"put","qo'ydim":"put","chichib":"pooped","yaxshiman":"am fine","xursandman":"am happy","charchadim":"am tired","ochman":"am hungry","studentman":"am a student","o'quvchiman":"am a student","men":"i","sen":"you","u":"he/she","biz":"we","siz":"you","ular":"they","odamlar":"people","bolalar":"children","o'qiydi":"reads","oqiydi":"reads","o'qiyapti":"is reading","oqiyapti":"is reading","o'qiyman":"read","oqiyman":"read","yozadi":"writes","yozayapti":"is writing","boradi":"goes","borayapti":"is going","keladi":"comes","kelayapti":"is coming","ishlaydi":"works","ishlayapti":"is working","o'ynaydi":"plays","oynaydi":"plays","uxlaydi":"sleeps","yeydi":"eats","ichadi":"drinks","gapiradi":"speaks","tinglaydi":"listens","ko'radi":"sees","koradi":"sees","biladi":"knows","xohlaydi":"wants","sevadi":"loves","yashaydi":"lives","o'rganadi":"learns","organadi":"learns","o'rgatadi":"teaches","yuguradi":"runs","yuradi":"walks","o'tiradi":"sits","turadi":"stands","kuladi":"laughs","yig'laydi":"cries","yordam":"help","beradi":"gives","oladi":"takes","qiladi":"does","bo'ladi":"will be","boladi":"will be","edi":"was","ekan":"is","emas":"is not","yo'q":"no","bor":"there is","kerak":"need","mumkin":"can","hozir":"now","bugun":"today","ertaga":"tomorrow","kecha":"yesterday","har":"every","kuni":"day","maktabda":"at school","uyda":"at home","ishda":"at work","kitob":"book","inglizcha":"english","o'zbekcha":"uzbek"}
+extra_rev={"qanday":"how","boladi":"will be","bo'ladi":"will be","variant":"option","varianti":"form","noun":"noun","verb":"verb","kerak":"need","tozalash":"cleaning","tozalik":"cleanliness","bolishiga qaramasdan":"despite being","qaramasdan":"despite","bolishiga":"being","kichkina":"small","katta bolishiga qaramasdan":"despite being big","man":"i","odamman":"am a person","odam":"person","ukam":"my brother","ulam":"my brother","akam":"my brother","opam":"my sister","singlim":"my sister","chiroyli":"beautiful","aqlli":"smart","juda":"very","kecha":"yesterday","qoydim":"put","qo'ydim":"put","chichib":"pooped","yaxshiman":"am fine","xursandman":"am happy","charchadim":"am tired","ochman":"am hungry","studentman":"am a student","o'quvchiman":"am a student","men":"i","sen":"you","u":"he/she","biz":"we","siz":"you","ular":"they","odamlar":"people","bolalar":"children","o'qiydi":"reads","oqiydi":"reads","o'qiyapti":"is reading","oqiyapti":"is reading","o'qiyman":"read","oqiyman":"read","yozadi":"writes","yozayapti":"is writing","boradi":"goes","borayapti":"is going","keladi":"comes","kelayapti":"is coming","ishlaydi":"works","ishlayapti":"is working","o'ynaydi":"plays","oynaydi":"plays","uxlaydi":"sleeps","yeydi":"eats","ichadi":"drinks","gapiradi":"speaks","tinglaydi":"listens","ko'radi":"sees","koradi":"sees","biladi":"knows","xohlaydi":"wants","sevadi":"loves","yashaydi":"lives","o'rganadi":"learns","organadi":"learns","o'rgatadi":"teaches","yuguradi":"runs","yuradi":"walks","o'tiradi":"sits","turadi":"stands","kuladi":"laughs","yig'laydi":"cries","yordam":"help","beradi":"gives","oladi":"takes","qiladi":"does","bo'ladi":"will be","boladi":"will be","edi":"was","ekan":"is","emas":"is not","yo'q":"no","bor":"there is","kerak":"need","mumkin":"can","hozir":"now","bugun":"today","ertaga":"tomorrow","kecha":"yesterday","har":"every","kuni":"day","maktabda":"at school","uyda":"at home","ishda":"at work","kitob":"book","inglizcha":"english","o'zbekcha":"uzbek"}
 def stem_uz(w):
  if w in extra_rev: return extra_rev[w]
  if w in rev: return rev[w]
@@ -189,6 +189,15 @@ CHAT=set()
 HISTORY={}
 def ai_answer(q,cid=None):
  low=q.lower()
+ import re as _r2
+ m=_r2.search(r"(?:to\s+)?([a-z]+)\s+(noun|verb|adjective|adverb)",low)
+ if m and ("variant" in low or "qanday" in low or "nima" in low):
+  w,kind=m.group(1),m.group(2)
+  forms={"noun":[w+"ing",w+"ness",w+"er",w+"tion",w+"ment",w+"ity",w+"ance",w+"ence"],"verb":[w,w+"en",w+"ify"],"adjective":[w+"ful",w+"less",w+"able",w+"ous",w+"ive"],"adverb":[w+"ly"]}
+  found=[f for f in forms[kind] if f in words]
+  if w=="clean" and kind=="noun": found=["cleaning","cleanliness"]
+  if found: return f"{w} ning {kind} varianti: "+", ".join(found)+"\n"+"\n".join(f+" = "+words.get(f,"") for f in found)
+  return f"{w} ning {kind} varianti: {forms[kind][0]}"
  # tarjima savollari
  import re as _re
  m=_re.match(r"(.+?)\s+(ingliz tiliga tarjima qil|inglizchaga tarjima qil|inglizchasi nima|ingliz tilida nima|degani nima|nima degani|tarjima qil)$",low)
@@ -231,7 +240,12 @@ def ai_answer(q,cid=None):
      return t[:1500]
    except Exception as e: print(url,e)
  except Exception as e: print(e)
- return sentence(low)
+ try:
+  import urllib.parse as _up
+  r=requests.get("https://text.pollinations.ai/"+_up.quote("Sen ozbek tilida gaplashadigan dostsan. Qisqa javob ber: "+q),timeout=25)
+  if r.ok and len(r.text.strip())>2: return r.text.strip()[:1000]
+ except Exception as e: print(e)
+ return "Bu savolga aniq javob topolmadim bro 😅 Boshqacha yozib ko\'r." if any(w in low.split() for w in ["qanday","nima","nma","nega"]) else sentence(low)
 def bot():
  offset=None
  while True:
@@ -349,7 +363,7 @@ Boshlaymiz! Birinchi so'zingni yoz 👇""",menu)
      send(cid,ai_answer(ph+" ingliz tiliga tarjima qil",cid) if ph else "Qaysi so'zni tarjima qilay?",menu)
     elif any(w in t.split() for w in ["nma","nima","qanday","nega","qachon","qayerda","kim","qancha"]) or "?" in t:
      send(cid,ai_answer(t,cid),menu)
-    elif " " in t and t not in words and t not in rev: send(cid,sentence(t),menu)
+    elif " " in t and t not in words and t not in rev: send(cid,ai_answer(t,cid),menu)
     elif t in words: send_word(cid,t)
     elif t in rev: send(cid,f"{t} = {rev[t]}")
     else:
