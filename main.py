@@ -217,6 +217,10 @@ CHAT=set()
 HISTORY={}
 def ai_answer(q,cid=None):
  low=q.lower()
+ if "javob bera" in low or "savol" in low and "olasan" in low: return "Ha, albatta 😊 Savolingizni yozing, javob beraman."
+ if "gapla" in low or "suhbat" in low and "olasan" in low: return "Ha, gaplasha olaman 😊 Nima haqida gaplashamiz?"
+ if "nima qila olasan" in low or "nimalar qila" in low: return "📚 So'z tarjima qilaman\n🎯 Test beraman\n🤖 Suhbat qilaman\n✍️ Xato tuzataman"
+ if "olasanmi" in low: return "Ha, harakat qilaman 😊 Yozing, ko'ramiz."
  if len(low)>80:
   txt=q
   for w in ["Manosi kere","manosi kere","tarjima qil"]:
@@ -262,7 +266,7 @@ def ai_answer(q,cid=None):
  if "nega" in low and ("premium" in low or "sotib" in low):
   return "⭐ Premium nega kerak?\n🤖 AI cheksiz (bepulda kuniga 20 ta)\n✍️ Xato tuzatish cheksiz\n🚀 Tezroq o'rganasiz\n1 oyga atigi 50 Stars. Majburiy emas 😊"
  if "how are you" in low: return "I am fine, thank you! 😎 And you?"
- if low.split()[0] in ("salom","assalomu","hi","hello","hey"): return "Salom! 👋 Qandaysiz? Savolingizni yozing."
+ if low.strip("!.,") in ("salom","assalomu alaykum","hi","hello","hey"): return "Salom! 👋 Qandaysiz? Savolingizni yozing."
  if "qandaysan" in low: return "Yaxshi 😎 Siz qandaysiz?"
  if "isming" in low: return "Ismim My English Dictionary 🤖"
  GRAMMAR={"noun":"Noun = ot. Odam, joy, narsa nomi.\nMisol: book (kitob), Tashkent, teacher (ustoz).","verb":"Verb = fe\u0027l. Harakat bildiradi.\nMisol: run (yugurmoq), read (o\u0027qimoq).","adjective":"Adjective = sifat. Qandayligini bildiradi.\nMisol: big (katta), happy (baxtli).","adverb":"Adverb = ravish. Qanday bajarilishini bildiradi.\nMisol: quickly (tezda), slowly (sekin).","ot nima":"Noun = ot. Odam, joy, narsa nomi. Misol: book, teacher.","fel nima":"Verb = fe\u0027l. Harakat. Misol: run, read.","present simple":"Present Simple — har kuni bo'ladigan ish.\nI/You/We/They + verb: I play.\nHe/She/It + verb+s: He plays.\nMisol: She reads every day.","past simple":"Past Simple — o'tib ketgan ish.\nVerb+ed: play → played.\nMisol: I played yesterday. (Kecha o'ynadim)","future simple":"Future Simple — kelajak.\nwill + verb: I will go. (Men boraman)","present continuous":"Present Continuous — hozir bo'lyapti.\nam/is/are + verb+ing: I am reading. (O'qiyapman)","past continuous":"Past Continuous — o'tmishda bo'layo'tgan edi.\nwas/were + verb+ing: I was sleeping.","present perfect":"Present Perfect — bo'lib bo'lgan, natijasi bor.\nhave/has + verb3: I have finished.","to be":"To be = bo'lmoq.\nI am, He/She/It is, You/We/They are.\nMisol: I am a student.","article":"A/An — bitta narsa: a book, an apple.\nThe — aniq narsa: the book (o'sha kitob).","modal":"Can = qila o'lmoq: I can swim.\nMust = kerak/shart: You must study.\nShould = kerak (maslahat): You should rest.","comparative":"Qiyoslash: big → bigger → the biggest.\nMisol: He is taller than me.","passive":"Passive — ish kim tomonidan qilingani muhim emas.\nbe + verb3: The house was built.","conditional":"If — agar.\nIf it rains, I will stay home. (Yomg'ir yog'sa, uyda qolaman)","plural":"Ko'plik: book → books, box → boxes, child → children.","future continuous":"Future Continuous — kelajakda bo'layo'tgan bo'ladi.\nwill be + verb+ing: I will be studying.","question":"Savol yasash: Do you like it? / Does he play? / Did you go?","negative":"Inkor: I don't know. He doesn't play. I didn't go.","there is":"There is = bor (bitta): There is a book.\nThere are = bor (ko'p): There are books.","some any":"Some — tasdiqda: I have some money.\nAny — savol/inkorda: Do you have any money?","much many":"Many — sanaladigan: many books.\nMuch — sanalmaydigan: much water.","preposition":"In = ichida, on = ustida, at = da (joy/vaqt), under = ostida, behind = orqasida.","adjective":"Sifat tartibi: a big red car. Avval o'lcham, keyin rang.","adverb":"Ravish: quickly = tezda, slowly = sekin, usually = odatda.","gerund":"Verb+ing ot bo'ladi: Swimming is fun. I like reading.","infinitive":"To + verb: I want to go. (Bormoqchiman)","reported speech":"Reported speech: He said that he was busy.","relative clause":"Who = kim (odam), which = qaysi (narsa), where = qayerda.","used to":"Used to — oldin qilardim: I used to play football.","have to":"Have to = kerak/shart: I have to go. (Ketishim kerak)","going to":"Going to — reja: I am going to study. (O'qimoqchiman)","how to learn":"Ingliz tilini o'rganish: har kuni 10 ta so'z, 15 daqiqa gapirish, film subtitr bilan ko'rish.","ielts":"IELTS — ingliz tili imtihoni: Listening, Reading, Writing, Speaking. 0-9 ball.","speaking":"Gapirish uchun: har kuni ovoz chiqarib o'qi, o'zing bilan inglizcha gaplash, xatodan qo'rqma.","pronoun":"I=men, you=sen, he=u (erkak), she=u (ayol), it=u (narsa), we=biz, they=ular."}
@@ -285,7 +289,7 @@ def ai_answer(q,cid=None):
   endpoints=[("https://text.pollinations.ai/openai","openai-fast"),("https://api.llm7.io/v1/chat/completions","gpt-oss:20b"),("https://api.kilo.ai/api/gateway/chat/completions","nvidia/nemotron-3.5-lightning:free"),("https://api.free.ai/v1/chat/completions","qwen25-vl")]
   for url,model in endpoints[:3]:
    try:
-    r=requests.post(url,json={"model":model,"messages":msgs},timeout=5)
+    r=requests.post(url,json={"model":model,"messages":msgs},timeout=30)
     t=r.json()["choices"][0]["message"]["content"].strip()
     if t:
      if cid: HISTORY[cid]=(hist+[{"role":"user","content":q},{"role":"assistant","content":t}])[-10:]
