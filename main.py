@@ -117,12 +117,25 @@ def ai_answer(q):
   except Exception as e: print(e)
  try:
   import urllib.parse
-  p=urllib.parse.quote("Sen ingliz tili ustozisan. O'zbek tilida sodda tushuntir, inglizcha misol ham ber. Savol: "+q)
-  for url in ["https://text.pollinations.ai/"+p+"?model=openai-fast","https://text.pollinations.ai/"+p]:
-   try:
-    r=requests.get(url,timeout=20)
-    if r.ok and len(r.text.strip())>2: return r.text.strip()[:1000]
-   except Exception as e: print(e)
+  prompt="Sen do'stona AI botsan. O'zbek tilida qisqa, aniq javob ber. Ingliz tili savoli bo'lsa misol bilan tushuntir. Savol: "+q
+  # 1) Pollinations POST
+  try:
+   r=requests.post("https://text.pollinations.ai/openai",json={"model":"openai-fast","messages":[{"role":"user","content":prompt}]},timeout=25)
+   t=r.json()["choices"][0]["message"]["content"].strip()
+   if t: return t[:1500]
+  except Exception as e: print(e)
+  # 2) LLM7 bepul
+  try:
+   r=requests.post("https://api.llm7.io/v1/chat/completions",headers={"Authorization":"Bearer unused"},json={"model":"default","messages":[{"role":"user","content":prompt}]},timeout=25)
+   t=r.json()["choices"][0]["message"]["content"].strip()
+   if t: return t[:1500]
+  except Exception as e: print(e)
+  # 3) Pollinations GET
+  try:
+   p=urllib.parse.quote(prompt)
+   r=requests.get("https://text.pollinations.ai/"+p+"?model=openai-fast&referrer=myenglishessentialbot",timeout=25)
+   if r.ok and len(r.text.strip())>2 and "error" not in r.text[:20].lower(): return r.text.strip()[:1500]
+  except Exception as e: print(e)
  except Exception as e: print(e)
  return "AI hozir band ekan 😅 Bir ozdan keyin yana yozib ko'r."
 def bot():
