@@ -85,9 +85,18 @@ def sentence(t):
    tr=v.split(",")[0] if v else x
    out.append(tr); lines.append(f"{x} = {tr}")
  return " ".join(out).capitalize()+"\n\n"+"\n".join(lines)
-menu={"keyboard":[[{"text":"📚 So'z qidirish"},{"text":"🎯 Test"}],[{"text":"🎲 Tasodifiy so'z"}]],"resize_keyboard":True}
+menu={"keyboard":[[{"text":"📚 So'z qidirish"},{"text":"🎯 Test"}],[{"text":"🎲 Tasodifiy so'z"},{"text":"🤖 Bot bilan suhbat"}]],"resize_keyboard":True}
 try: USERS=set(open("users.txt").read().split())
 except: USERS=set()
+CHAT=set()
+def ai_answer(q):
+ try:
+  import urllib.parse
+  p=urllib.parse.quote("Sen do'stona Telegram botsan, isming My English Dictionary. O'zbek tilida qisqa, sodda javob ber. Foydalanuvchi: "+q)
+  r=requests.get("https://text.pollinations.ai/"+p,timeout=25)
+  if r.ok and r.text.strip(): return r.text.strip()[:1000]
+ except Exception as e: print(e)
+ return "Hozir javob berolmayapman 😅 Yana yozib ko'r."
 def bot():
  offset=None
  while True:
@@ -109,7 +118,12 @@ def bot():
      USERS.add(str(cid)); open("users.txt","a").write(str(cid)+"\n")
      if cid!=8151842413:
       fr=m.get("from",{}); send(8151842413,f"🆕 Yangi foydalanuvchi!\nIsmi: {fr.get('first_name','')} @{fr.get('username','yoq')}\nID: {cid}\n👥 Jami: {len(USERS)+4} ta")
-    if t in ("odamlar","/odamlar","stats"): send(cid,f"👥 Botga {len(USERS)+4} ta odam kirgan",menu)
+    if "bot bilan suhbat" in t:
+     CHAT.add(cid); send(cid,"🤖 Suhbat boshlandi! Savol yoz, javob beraman.\nChiqish uchun: chiqish",menu)
+    elif t=="chiqish" and cid in CHAT:
+     CHAT.discard(cid); send(cid,"Suhbat tugadi 👋",menu)
+    elif cid in CHAT: send(cid,ai_answer(t),menu)
+    elif t in ("odamlar","/odamlar","stats"): send(cid,f"👥 Botga {len(USERS)+4} ta odam kirgan",menu)
     elif t=="start": send(cid,f"Salom! Lug'atda {len(words)} ta so'z bor.\n👥 Foydalanuvchilar: {len(USERS)+4} ta\nInglizcha yoz: consequence\nO'zbekcha yoz: oqibat",menu)
     elif "so'z qidirish" in t: send(cid,"So'z yoz, masalan: consequence yoki oqibat",menu)
     elif "tasodifiy" in t:
