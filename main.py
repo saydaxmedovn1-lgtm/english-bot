@@ -210,7 +210,7 @@ def translate_any(w):
   except Exception as e: print(e)
  return None
 
-menu={"keyboard":[[{"text":"📚 So'z qidirish"},{"text":"🎯 Test"}],[{"text":"🎲 Tasodifiy so'z"},{"text":"🤖 Bot bilan suhbat"}],[{"text":"✍️ Xatoni tuzat"},{"text":"⭐ Premium"}],[{"text":"📅 Kunlik so'z"},{"text":"🏆 Reyting"}],[{"text":"🔁 Xato so'zlar"},{"text":"👥 Do'st chaqirish"}]],"resize_keyboard":True}
+menu={"keyboard":[[{"text":"📚 So'z qidirish"},{"text":"🎯 Test"}],[{"text":"🎲 Tasodifiy so'z"}],[{"text":"✍️ Xatoni tuzat"},{"text":"⭐ Premium"}],[{"text":"📅 Kunlik so'z"},{"text":"🏆 Reyting"}],[{"text":"🔁 Xato so'zlar"},{"text":"👥 Do'st chaqirish"}]],"resize_keyboard":True}
 try: USERS=set(open("users.txt").read().split())
 except: USERS=set()
 CHAT=set()
@@ -286,7 +286,7 @@ def ai_answer(q,cid=None):
  key=os.environ.get("GEMINI_KEY","")
  if key:
   try:
-   r=requests.post("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key="+key,json={"contents":[{"parts":[{"text":"Sen ingliz tili ustozisan. O'zbek tilida sodda, aniq tushuntir, inglizcha misol ber. Savol: "+q}]}]},timeout=5)
+   r=requests.post("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="+key,json={"contents":[{"parts":[{"text":"Sen ingliz tili ustozisan. O'zbek tilida sodda, aniq tushuntir, inglizcha misol ber. Savol: "+q}]}]},timeout=5)
    return r.json()["candidates"][0]["content"]["parts"][0]["text"][:1500]
   except Exception as e: print(e)
  try:
@@ -415,7 +415,6 @@ Lug'atda {len(words)} ta so'z bor!
 🔁 Sinonimlar
 📝 Misol gaplar
 🎯 Test: A1, A2, B1, B2, C1, C2 daraja
-🤖 AI bilan suhbat (inglizcha ham, o'zbekcha ham)
 ✍️ Yozgan gapingdagi xatoni tuzatish
 🎲 Tasodifiy yangi so'z
 
