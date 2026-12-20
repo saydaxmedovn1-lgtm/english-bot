@@ -216,7 +216,11 @@ except: USERS=set()
 CHAT=set()
 HISTORY={}
 def ai_answer(q,cid=None):
- low=q.lower()
+ low=q.lower().strip()
+ if low in words: return low+" = "+words[low]
+ if low in rev: return low+" = "+rev[low]
+ if "kimman" in low or "men kim" in low: return f"Siz {NAMES.get(cid,'foydalanuvchi')}siz 😊 Bu botning egasisiz." if cid==8151842413 else f"Siz {NAMES.get(cid,'foydalanuvchi')}siz 😊"
+ if "nma yozi" in low or "nima yoz" in low or "yban" in low: return "Kechirasiz 😅 Endi aniq javob beraman. Savolingizni yozing."
  if "javob bera" in low or "savol" in low and "olasan" in low: return "Ha, albatta 😊 Savolingizni yozing, javob beraman."
  if "gapla" in low or "suhbat" in low and "olasan" in low: return "Ha, gaplasha olaman 😊 Nima haqida gaplashamiz?"
  if "nima qila olasan" in low or "nimalar qila" in low: return "📚 So'z tarjima qilaman\n🎯 Test beraman\n🤖 Suhbat qilaman\n✍️ Xato tuzataman"
@@ -305,7 +309,7 @@ def ai_answer(q,cid=None):
  if ens: return "\n".join(w+" = "+words[w] for w in ens[:3])
  uzs=[w.strip("?.,") for w in low.split() if w.strip("?.,") in rev]
  if uzs: return "\n".join(w+" = "+rev[w] for w in uzs[:3])
- return translate_any(low) or "Tushundim 😊 Yana yozing."
+ return "Qiziq 😊 Batafsilroq yozing, gaplashamiz."
 def process(u):
  try:
   if "callback_query" in u:
