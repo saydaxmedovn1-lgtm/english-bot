@@ -361,6 +361,15 @@ def process(u):
    else: send(cid,"🎉 Xato so'zlaring yo'q! Avval 🎯 Test ishla.",menu)
   elif "chaqirish" in t:
    send(cid,f"👥 Do'stlaringni chaqir!\nHavolang:\nhttps://t.me/myenglishessential_bot?start=ref_{cid}\n\nTaklif qilganlaring: {REF.get(cid,0)} ta",menu)
+  elif t=="chiqish":
+   CHAT.discard(cid); CORRECT.discard(cid); send(cid,"Suhbat tugadi 👋",menu)
+  elif t in ("yordam","help","buyruqlar"):
+   send(cid,"Buyruqlar:\n/start - Boshlash\n/test - Test\n/translate - Tarjima\n/premium - Premium\n/kunlik - Kunlik so'z\n/reyting - Reyting\n/odamlar - Foydalanuvchilar\n/chiqish - Suhbatdan chiqish",menu)
+  elif t=="kunlik" or "kunlik" in t and len(t)<20:
+   import datetime; pool=list(words.keys())[:2000]; en=pool[datetime.date.today().toordinal()%len(pool)]; send_word(cid,en)
+  elif t=="reyting":
+   top=sorted(SCORE.items(),key=lambda x:-x[1][0])[:10]
+   send(cid,"🏆 Reyting:\n"+("\n".join(f"{i+1}. {NAMES.get(k,'Foydalanuvchi')} — {v[0]} ball" for i,(k,v) in enumerate(top)) or "Hali hech kim test ishlamagan"),menu)
   elif t.startswith("translate"):
    txt=t[9:].strip()
    if not txt: send(cid,"🌐 Matn yozing. Masalan: /translate I love English",menu)
