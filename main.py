@@ -32,7 +32,7 @@ def send(cid,text,markup=None):
  if markup: d["reply_markup"]=markup
  requests.post(URL+"sendMessage",json=d)
 def send_quiz(cid):
- en=random.choice(list(words.keys()))
+ en=random.choice(list(words.keys())[:4000])
  correct=words[en].split(",")[0].strip()
  opts=[correct]
  while len(opts)<4:
@@ -102,7 +102,8 @@ def ai_answer(q):
  if "tarjima" in low:
   w=low.replace("tarjima qil","").replace("tarjima","").strip()
   if w: return sentence(w)
- if low in ("salom","assalomu alaykum","hi","hello"): return "Salom! 👋 Qandaysan? Savolingni yoz."
+ if "how are you" in low: return "I am fine, thank you! 😎 And you?"
+ if low.split()[0] in ("salom","assalomu","hi","hello","hey"): return "Salom! 👋 Qandaysan? Savolingni yoz."
  if "qandaysan" in low: return "Yaxshi 😎 Sen qandaysan?"
  if "isming" in low: return "Ismim My English Dictionary 🤖"
  GRAMMAR={"present simple":"Present Simple — har kuni bo'ladigan ish.\nI/You/We/They + verb: I play.\nHe/She/It + verb+s: He plays.\nMisol: She reads every day.","past simple":"Past Simple — o'tib ketgan ish.\nVerb+ed: play → played.\nMisol: I played yesterday. (Kecha o'ynadim)","future simple":"Future Simple — kelajak.\nwill + verb: I will go. (Men boraman)","present continuous":"Present Continuous — hozir bo'lyapti.\nam/is/are + verb+ing: I am reading. (O'qiyapman)","past continuous":"Past Continuous — o'tmishda bo'layotgan edi.\nwas/were + verb+ing: I was sleeping.","present perfect":"Present Perfect — bo'lib bo'lgan, natijasi bor.\nhave/has + verb3: I have finished.","to be":"To be = bo'lmoq.\nI am, He/She/It is, You/We/They are.\nMisol: I am a student.","article":"A/An — bitta narsa: a book, an apple.\nThe — aniq narsa: the book (o'sha kitob).","modal":"Can = qila olmoq: I can swim.\nMust = kerak/shart: You must study.\nShould = kerak (maslahat): You should rest.","comparative":"Qiyoslash: big → bigger → the biggest.\nMisol: He is taller than me.","passive":"Passive — ish kim tomonidan qilingani muhim emas.\nbe + verb3: The house was built.","conditional":"If — agar.\nIf it rains, I will stay home. (Yomg'ir yog'sa, uyda qolaman)","plural":"Ko'plik: book → books, box → boxes, child → children.","future continuous":"Future Continuous — kelajakda bo'layotgan bo'ladi.\nwill be + verb+ing: I will be studying.","question":"Savol yasash: Do you like it? / Does he play? / Did you go?","negative":"Inkor: I don't know. He doesn't play. I didn't go.","there is":"There is = bor (bitta): There is a book.\nThere are = bor (ko'p): There are books.","some any":"Some — tasdiqda: I have some money.\nAny — savol/inkorda: Do you have any money?","much many":"Many — sanaladigan: many books.\nMuch — sanalmaydigan: much water.","preposition":"In = ichida, on = ustida, at = da (joy/vaqt), under = ostida, behind = orqasida.","adjective":"Sifat tartibi: a big red car. Avval o'lcham, keyin rang.","adverb":"Ravish: quickly = tezda, slowly = sekin, usually = odatda.","gerund":"Verb+ing ot bo'ladi: Swimming is fun. I like reading.","infinitive":"To + verb: I want to go. (Bormoqchiman)","reported speech":"Reported speech: He said that he was busy.","relative clause":"Who = kim (odam), which = qaysi (narsa), where = qayerda.","used to":"Used to — oldin qilardim: I used to play football.","have to":"Have to = kerak/shart: I have to go. (Ketishim kerak)","going to":"Going to — reja: I am going to study. (O'qimoqchiman)","how to learn":"Ingliz tilini o'rganish: har kuni 10 ta so'z, 15 daqiqa gapirish, film subtitr bilan ko'rish.","ielts":"IELTS — ingliz tili imtihoni: Listening, Reading, Writing, Speaking. 0-9 ball.","speaking":"Gapirish uchun: har kuni ovoz chiqarib o'qi, o'zing bilan inglizcha gaplash, xatodan qo'rqma.","pronoun":"I=men, you=sen, he=u (erkak), she=u (ayol), it=u (narsa), we=biz, they=ular."}
@@ -128,11 +129,12 @@ def ai_answer(q):
    if t: return t[:1500]
   except Exception as e: print(e)
   # 2) LLM7 bepul
-  try:
-   r=requests.post("https://api.llm7.io/v1/chat/completions",headers={"Authorization":"Bearer unused"},json={"model":"default","messages":[{"role":"user","content":prompt}]},timeout=25)
-   t=r.json()["choices"][0]["message"]["content"].strip()
-   if t: return t[:1500]
-  except Exception as e: print(e)
+  for model in ["gpt-oss:20b","codestral-latest","default"]:
+   try:
+    r=requests.post("https://api.llm7.io/v1/chat/completions",json={"model":model,"messages":[{"role":"system","content":"Sen do'stona aqlli AI botsan. O'zbek tilida oddiy suhbat qil, qisqa aniq javob ber."},{"role":"user","content":q}]},timeout=25)
+    t=r.json()["choices"][0]["message"]["content"].strip()
+    if t: return t[:1500]
+   except Exception as e: print(e)
   # 3) Pollinations GET
   try:
    p=urllib.parse.quote(prompt)
@@ -140,7 +142,7 @@ def ai_answer(q):
    if r.ok and len(r.text.strip())>2 and "error" not in r.text[:20].lower(): return r.text.strip()[:1500]
   except Exception as e: print(e)
  except Exception as e: print(e)
- return "Bu savolga aniq javob topolmadim bro 😅 Boshqacha yozib ko'r, masalan: present simple nima?"
+ return sentence(low)
 def bot():
  offset=None
  while True:
@@ -172,7 +174,7 @@ def bot():
     elif t=="start": send(cid,f"Salom! Lug'atda {len(words)} ta so'z bor.\n👥 Foydalanuvchilar: {len(USERS)+4} ta\nInglizcha yoz: consequence\nO'zbekcha yoz: oqibat",menu)
     elif "so'z qidirish" in t: send(cid,"So'z yoz, masalan: consequence yoki oqibat",menu)
     elif "tasodifiy" in t:
-     en=random.choice(list(words.keys())); send(cid,f"🎲 {en} = {words[en]}",menu)
+     en=random.choice(list(words.keys())[:4000]); send(cid,f"🎲 {en} = {words[en]}",menu)
     elif t=="test" or "🎯" in t: send_quiz(cid)
     elif " " in t and t not in words and t not in rev: send(cid,sentence(t),menu)
     elif t in rev: send(cid,f"{t} = {rev[t]}")
