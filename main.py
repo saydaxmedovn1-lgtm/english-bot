@@ -1,4 +1,4 @@
-import os, requests, time, threading, difflib, random, datetime
+import os, re, requests, time, threading, difflib, random, datetime
 from flask import Flask
 TOKEN=os.environ["TOKEN"]
 URL=f"https://api.telegram.org/bot{TOKEN}/"
@@ -40,7 +40,7 @@ def word_buttons(en):
 def send_word(cid,en):
  send(cid,f"{en} = {words.get(en,'')}",word_buttons(en))
 def daily_word():
- keys=list(words.keys()); return keys[datetime.date.today().toordinal()%len(keys)]
+ keys=[k for k in list(words.keys())[:2000] if k.isalpha() and len(k)<=10]; return keys[datetime.date.today().toordinal()%len(keys)]
 def send_daily(cid):
  send(cid,"📅 Kunlik so'z:"); send_word(cid,daily_word())
 def daily_loop():
@@ -54,20 +54,56 @@ def daily_loop():
     try: send_daily(int(uid))
     except Exception as e: print(e)
   time.sleep(3600)
-def synonyms(en):
+def _bases(en):
+ out=[en]
+ for suf in ("ly","ing","ed","es","s"):
+  if en.endswith(suf) and len(en)>len(suf)+2:
+   b=en[:-len(suf)]; out+=[b,b+"e"]
+   if b.endswith("i"): out.append(b[:-1]+"y")
+   if len(b)>1 and b[-1]==b[-2]: out.append(b[:-1])
+ return list(dict.fromkeys(out))
+def _datamuse(params):
  try:
-  r=requests.get("https://api.datamuse.com/words",params={"rel_syn":en,"max":8},timeout=10)
-  return [x["word"] for x in r.json()]
+  r=requests.get("https://api.datamuse.com/words",params={**params,"max":8},timeout=10)
+  return [x["word"] for x in r.json() if x.get("word")]
  except Exception: return []
+def synonyms(en):
+ en=en.strip().lower(); uz=words.get(en,"")
+ for b in _bases(en):
+  syn=[x for x in _datamuse({"rel_syn":b}) if x.lower()!=en]
+  if syn: return syn
+ for b in _bases(en):
+  syn=[x for x in _datamuse({"ml":b}) if x.lower()!=en]
+  if syn: return syn
+ if not uz:
+  b,_u=find(en); uz=_u or ""
+ parts=[x.strip().lower() for x in uz.split(",") if x.strip()]
+ same=[k for k,v in words.items() if k!=en and set(x.strip().lower() for x in v.split(",")) & set(parts)]
+ if not same and parts:
+  toks=set(re.findall(r"[a-z']+",uz.lower()))-{"tarzda","qilmoq","bo'lmoq"}
+  same=[k for k,v in words.items() if k!=en and toks & set(re.findall(r"[a-z']+",v.lower()))]
+ return [f"yaqin ma'noli so'zlar ({uz}): "+", ".join(same[:8])] if same else [f"yaqin ma'noli so'zlar: {en} = {uz or en}"]
 def example(en):
- try:
-  r=requests.get(f"https://api.dictionaryapi.dev/api/v2/entries/en/{en}",timeout=10)
-  for e in r.json():
-   for m in e.get("meanings",[]):
-    for d in m.get("definitions",[]):
-     if d.get("example"): return d["example"]
- except Exception: pass
- return ""
+ en=en.strip().lower(); uz=words.get(en,""); pos=""
+ for b in _bases(en):
+  try:
+   r=requests.get(f"https://api.dictionaryapi.dev/api/v2/entries/en/{b}",timeout=10)
+   for e in r.json():
+    for m in e.get("meanings",[]):
+     pos=pos or m.get("partOfSpeech","")
+     for d in m.get("definitions",[]):
+      if d.get("example"): return d["example"]+(chr(10)+f"({en} = {uz})" if uz else "")
+  except Exception: pass
+ if not uz:
+  _b,uz=find(en); uz=uz or en
+ base=_bases(en)[1] if len(_bases(en))>1 else en
+ if pos=="verb" or uz.split(",")[0].strip().endswith("moq"):
+  return f"I want to {base} every day. "+chr(10)+f"(Men har kuni {uz}ni xohlayman. {en} = {uz})"
+ if pos=="adverb" or en.endswith("ly"):
+  return f"He did it {en}. "+chr(10)+f"(U buni {uz} qildi. {en} = {uz})"
+ if pos=="noun":
+  art="an" if en[:1] in "aeiou" else "a"; return f"This is {art} {en}. I like it. "+chr(10)+f"(Bu {uz}. Menga yoqadi. {en} = {uz})"
+ return f"This is very {en}. I feel {en} today. "+chr(10)+f"(Bu juda {uz}. Bugun o'zimni {uz} his qilyapman. {en} = {uz})"
 def pronounce(cid,en):
  try:
   import urllib.parse
@@ -210,9 +246,9 @@ def bot():
       LEVEL[cid]=data[4:]; send_quiz(cid)
      elif data.startswith("say:"): pronounce(cid,data[4:])
      elif data.startswith("syn:"):
-      en=data[4:]; syn=synonyms(en); send(cid,f"🔁 {en} sinonimlari: "+(", ".join(syn) if syn else "topilmadi"))
+      en=data[4:]; syn=synonyms(en); send(cid,f"🔁 {en} sinonimlari: "+", ".join(syn))
      elif data.startswith("ex:"):
-      en=data[3:]; ex=example(en); send(cid,f"📝 {en}: "+(ex if ex else "misol topilmadi"))
+      en=data[3:]; ex=example(en); send(cid,f"📝 {en}: "+ex)
      elif data.startswith("ans:") and cid in quiz:
       ans=data[4:]; en,correct=quiz[cid]
       if ans==correct:
@@ -265,9 +301,9 @@ def bot():
      requests.post(URL+"sendInvoice",json={"chat_id":cid,"title":"⭐ Premium","description":"Premium 1 oy: cheksiz AI va xato tuzatish","payload":"premium_month","provider_token":"","currency":"XTR","prices":[{"label":"Premium 1 oy","amount":50}]})
     elif "xatoni tuzat" in t:
      CORRECT.add(cid); send(cid,"✍️ Inglizcha gap yoz, xatosini tuzataman.",menu)
-    elif cid in CORRECT:
+    elif cid in CORRECT and not any(k in t for k in ["test","premium","kunlik","reyting","tasodifiy","qidirish","chaqirish"]):
      CORRECT.discard(cid); requests.post(URL+"sendChatAction",json={"chat_id":cid,"action":"typing"}); send(cid,ai_answer("Bu inglizcha gapni tuzat, xatoni o'zbekcha tushuntir: "+t,cid),menu)
-    elif cid in CHAT:
+    elif cid in CHAT and not any(k in t for k in ["test","premium","kunlik","reyting","tasodifiy","qidirish","chaqirish","xatoni tuzat"]):
      if AI_COUNT.get(cid,0)>=20 and cid not in PREMIUM:
       send(cid,"🤖 Kunlik 20 ta bepul AI limiti tugadi. Cheksiz AI uchun ⭐ Premium ol!",menu)
      else:
