@@ -107,6 +107,8 @@ def bot():
     if not cid or not t: continue
     if str(cid) not in USERS:
      USERS.add(str(cid)); open("users.txt","a").write(str(cid)+"\n")
+     if cid!=8151842413:
+      fr=m.get("from",{}); send(8151842413,f"🆕 Yangi foydalanuvchi!\nIsmi: {fr.get('first_name','')} @{fr.get('username','yoq')}\nID: {cid}\n👥 Jami: {len(USERS)+4} ta")
     if t in ("odamlar","/odamlar","stats"): send(cid,f"👥 Botga {len(USERS)+4} ta odam kirgan",menu)
     elif t=="start": send(cid,f"Salom! Lug'atda {len(words)} ta so'z bor.\n👥 Foydalanuvchilar: {len(USERS)+4} ta\nInglizcha yoz: consequence\nO'zbekcha yoz: oqibat",menu)
     elif "so'z qidirish" in t: send(cid,"So'z yoz, masalan: consequence yoki oqibat",menu)
