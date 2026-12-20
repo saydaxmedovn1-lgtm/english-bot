@@ -217,6 +217,9 @@ def ai_answer(q,cid=None):
  m=_r2.search(r"(?:to\s+)?([a-z]+?)(?:i|ni)?\s+(noun|verb|adjective|adverb)(?:i|ni)?\b",low)
  if m and ("variant" in low or "qanday" in low or "nima" in low or "kerak" in low or "nouni" in low):
   w,kind=m.group(1),m.group(2)
+  if w not in words:
+   for cand in [w+"n",w+"i",w+"ni",w+"e"]:
+    if cand in words: w=cand; break
   forms={"noun":[w+"ing",w+"ness",w+"er",w+"tion",w+"ment",w+"ity",w+"ance",w+"ence"],"verb":[w,w+"en",w+"ify"],"adjective":[w+"ful",w+"less",w+"able",w+"ous",w+"ive"],"adverb":[w+"ly"]}
   found=[f for f in forms[kind] if f in words]
   if w=="clean" and kind=="noun": found=["cleaning","cleanliness"]
