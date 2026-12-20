@@ -17,6 +17,7 @@ for en,uz in words.items():
   part=part.strip().lower()
   if part and part not in rev: rev[part]=en
 quiz={}
+STARS_TOTAL=[0]
 SCORE={}; LEVEL={}; PREMIUM=set(); AI_COUNT={}; CORRECT=set(); CORRECT_COUNT={}
 LEVELS={"A1":(0,500),"A2":(500,1200),"B1":(1200,2200),"B2":(2200,3500),"C1":(3500,6000),"C2":(6000,12000)}
 def find(t):
@@ -197,7 +198,10 @@ def bot():
      requests.post(URL+"answerPreCheckoutQuery",json={"pre_checkout_query_id":u["pre_checkout_query"]["id"],"ok":True}); continue
     m=u.get("message",{}); cid=m.get("chat",{}).get("id"); t=m.get("text","").strip().lower().strip("/")
     if "successful_payment" in m:
-     if cid: PREMIUM.add(cid); send(cid,"⭐ Premium yoqildi!",menu)
+     if cid:
+      PREMIUM.add(cid); STARS_TOTAL[0]+=50
+      send(cid,"⭐ Premium yoqildi! Endi AI cheksiz 😎",menu)
+      fr=m.get("from",{}); send(8151842413,f"💰 YANGI OBUNA!\nIsmi: {fr.get('first_name','')} @{fr.get('username','yoq')}\nID: {cid}\nToladi: 50 Stars\n👑 Premiumlar: {len(PREMIUM)} ta\n💎 Hisobingda jami: {STARS_TOTAL[0]} Stars")
      continue
     if not cid or not t: continue
     if str(cid) not in USERS:
@@ -222,7 +226,34 @@ def bot():
       AI_COUNT[cid]=AI_COUNT.get(cid,0)+1
       requests.post(URL+"sendChatAction",json={"chat_id":cid,"action":"typing"}); send(cid,ai_answer(t,cid),menu)
     elif t in ("odamlar","/odamlar","stats"): send(cid,f"👥 Botga {len(USERS)+4} ta odam kirgan",menu)
-    elif t=="start": send(cid,f"Salom! Lug'atda {len(words)} ta so'z bor.\n👥 Foydalanuvchilar: {len(USERS)+4} ta\nInglizcha yoz: consequence\nO'zbekcha yoz: oqibat",menu)
+    elif t=="start": send(cid,f"""👋 Salom! Men My English Dictionary botman!
+
+📚 MEN NIMA QILAMAN?
+🇬🇧➡️🇺🇿 Inglizcha so'z yozsang — o'zbekchasini aytaman
+🇺🇿➡️🇬🇧 O'zbekcha yozsang — inglizchasini aytaman
+Lug'atda {len(words)} ta so'z bor!
+
+🎁 SEN NIMA OLISAN?
+🔊 Har so'zning talaffuzi (ovoz bilan)
+🔁 Sinonimlar
+📝 Misol gaplar
+🎯 Test: A1, A2, B1, B2, C1, C2 daraja
+🤖 AI bilan suhbat (inglizcha ham, o'zbekcha ham)
+✍️ Yozgan gapingdagi xatoni tuzatish
+🎲 Tasodifiy yangi so'z
+
+👇 QANDAY ISHLATISH?
+1️⃣ So'z yoz: happy
+2️⃣ Yoki o'zbekcha yoz: baxtli
+3️⃣ Gap yoz: men maktabga boraman
+4️⃣ Pastdagi tugmalarni bos
+
+⭐ PREMIUM (1 oyga 50 Stars)
+Bepul ham zor: kuniga 20 ta AI javob. Premium bolsang cheksiz AI + tezroq organasan. Majburiy emas, xohlasang bos
+Premium: cheksiz AI + xato tuzatish
+
+👥 Foydalanuvchilar: {len(USERS)+4} ta
+Boshlaymiz! Birinchi so'zingni yoz 👇""",menu)
     elif "so'z qidirish" in t: send(cid,"So'z yoz, masalan: consequence yoki oqibat",menu)
     elif "tasodifiy" in t:
      en=random.choice(list(words.keys())[:4000]); send_word(cid,en)
