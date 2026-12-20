@@ -211,6 +211,8 @@ CHAT=set()
 HISTORY={}
 def ai_answer(q,cid=None):
  low=q.lower()
+ if any(w in low for w in ["turkum","sifat","fe'l","fel","ravish","olmosh"]) or ("ot" in low.split() and "ing" in low):
+  return "So'z turkumlari ingliz tilida:\n📌 ot = noun\n📌 sifat = adjective\n📌 son = numeral\n📌 fe'l = verb\n📌 ravish = adverb\n📌 olmosh = pronoun"
  import re as _r2
  m=_r2.search(r"(?:to\s+)?([a-z]+?)(?:i|ni)?\s+(noun|verb|adjective|adverb)(?:i|ni)?\b",low)
  if m and ("variant" in low or "qanday" in low or "nima" in low or "kerak" in low or "nouni" in low):
