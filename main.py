@@ -211,6 +211,15 @@ CHAT=set()
 HISTORY={}
 def ai_answer(q,cid=None):
  low=q.lower()
+ if ("manosi" in low or "ma'nosi" in low or "tarjima" in low) and len(low)>40:
+  txt=q
+  for w in ["Manosi kere","manosi kere","Ma'nosi kerak","ma'nosi kerak","tarjima qil","Tarjima qil"]:
+   txt=txt.replace(w,"").strip()
+  out=[]
+  for i in range(0,len(txt),400):
+   tr=translate_any(txt[i:i+400])
+   out.append(tr.split(" = ",1)[1] if tr and " = " in tr else txt[i:i+400])
+  return " ".join(out)
  if any(w in low for w in ["turkum","sifat","fe'l","fel","ravish","olmosh"]) or ("ot" in low.split() and "ing" in low):
   return "So'z turkumlari ingliz tilida:\n📌 ot = noun\n📌 sifat = adjective\n📌 son = numeral\n📌 fe'l = verb\n📌 ravish = adverb\n📌 olmosh = pronoun"
  import re as _r2
@@ -334,6 +343,14 @@ def process(u):
    else: send(cid,"🎉 Xato so'zlaring yo'q! Avval 🎯 Test ishla.",menu)
   elif "chaqirish" in t:
    send(cid,f"👥 Do'stlaringni chaqir!\nHavolang:\nhttps://t.me/myenglishessential_bot?start=ref_{cid}\n\nTaklif qilganlaring: {REF.get(cid,0)} ta",menu)
+  elif t.startswith("translate"):
+   txt=t[9:].strip()
+   if not txt: send(cid,"🌐 Matn yozing. Masalan: /translate I love English",menu)
+   else:
+    out=[]
+    for i in range(0,len(txt),400):
+     tr=translate_any(txt[i:i+400]); out.append(tr.split(" = ",1)[1] if tr and " = " in tr else txt[i:i+400])
+    send(cid,"🌐 "+" ".join(out),menu)
   elif "bot bilan suhbat" in t:
    CHAT.add(cid); send(cid,"🤖 Suhbat boshlandi! Savol yozing, javob beraman.\nChiqish uchun: chiqish",menu)
   elif t=="chiqish" and cid in CHAT:
