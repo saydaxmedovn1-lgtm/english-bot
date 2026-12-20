@@ -10,7 +10,7 @@ words={}
 for p in DATA.split(";"):
  if ":" in p:
   k,v=p.split(":",1); words[k.strip()]=v.strip()
-words.update({"fly":"uchmoq, pashsha","cook":"pishirmoq, oshpaz","dance":"raqsga tushmoq, raqs","note":"yozuv, eslatma, nota","watch":"tomosha qilmoq, qo'l soati","can":"qila o'lmoq, banka (idish)","present":"hozirgi, sovg'a, taqdim etmoq","kind":"mehribon, tur","spring":"bahor, buloq, prujina","letter":"xat, harf","ring":"uzuk, jiringlamoq","date":"sana, xurmo, uchrashuv","rock":"tosh, qoya, tebranmoq","train":"poyezd, mashq qilmoq","book":"kitob, bron qilmoq","close":"yopmoq, yaqin","live":"yashamoq, jonli","bear":"ayiq, chidamoq","tear":"ko'z yoshi, yirtmoq","content":"mazmun, mamnun","record":"yozib o'lmoq, rekord, yozuv","desert":"cho'l, tashlab ketmoq","resume":"davom ettirmoq, rezyume","wound":"yara, yaralangan","does":"qiladi (he/she/it)","number":"son, raqam, sanamoq"})
+words.update({"cleanliness":"tozalik","cleaning":"tozalash","fly":"uchmoq, pashsha","cook":"pishirmoq, oshpaz","dance":"raqsga tushmoq, raqs","note":"yozuv, eslatma, nota","watch":"tomosha qilmoq, qo'l soati","can":"qila o'lmoq, banka (idish)","present":"hozirgi, sovg'a, taqdim etmoq","kind":"mehribon, tur","spring":"bahor, buloq, prujina","letter":"xat, harf","ring":"uzuk, jiringlamoq","date":"sana, xurmo, uchrashuv","rock":"tosh, qoya, tebranmoq","train":"poyezd, mashq qilmoq","book":"kitob, bron qilmoq","close":"yopmoq, yaqin","live":"yashamoq, jonli","bear":"ayiq, chidamoq","tear":"ko'z yoshi, yirtmoq","content":"mazmun, mamnun","record":"yozib o'lmoq, rekord, yozuv","desert":"cho'l, tashlab ketmoq","resume":"davom ettirmoq, rezyume","wound":"yara, yaralangan","does":"qiladi (he/she/it)","number":"son, raqam, sanamoq"})
 rev={}
 for en,uz in words.items():
  for part in uz.split(","):
@@ -199,8 +199,8 @@ HISTORY={}
 def ai_answer(q,cid=None):
  low=q.lower()
  import re as _r2
- m=_r2.search(r"(?:to\s+)?([a-z]+)\s+(noun|verb|adjective|adverb)",low)
- if m and ("variant" in low or "qanday" in low or "nima" in low):
+ m=_r2.search(r"(?:to\s+)?([a-z]+?)(?:i|ni)?\s+(noun|verb|adjective|adverb)(?:i|ni)?\b",low)
+ if m and ("variant" in low or "qanday" in low or "nima" in low or "kerak" in low or "nouni" in low):
   w,kind=m.group(1),m.group(2)
   forms={"noun":[w+"ing",w+"ness",w+"er",w+"tion",w+"ment",w+"ity",w+"ance",w+"ence"],"verb":[w,w+"en",w+"ify"],"adjective":[w+"ful",w+"less",w+"able",w+"ous",w+"ive"],"adverb":[w+"ly"]}
   found=[f for f in forms[kind] if f in words]
@@ -224,7 +224,7 @@ def ai_answer(q,cid=None):
  if low.split()[0] in ("salom","assalomu","hi","hello","hey"): return "Salom! 👋 Qandaysiz? Savolingizni yozing."
  if "qandaysan" in low: return "Yaxshi 😎 Siz qandaysiz?"
  if "isming" in low: return "Ismim My English Dictionary 🤖"
- GRAMMAR={"present simple":"Present Simple — har kuni bo'ladigan ish.\nI/You/We/They + verb: I play.\nHe/She/It + verb+s: He plays.\nMisol: She reads every day.","past simple":"Past Simple — o'tib ketgan ish.\nVerb+ed: play → played.\nMisol: I played yesterday. (Kecha o'ynadim)","future simple":"Future Simple — kelajak.\nwill + verb: I will go. (Men boraman)","present continuous":"Present Continuous — hozir bo'lyapti.\nam/is/are + verb+ing: I am reading. (O'qiyapman)","past continuous":"Past Continuous — o'tmishda bo'layo'tgan edi.\nwas/were + verb+ing: I was sleeping.","present perfect":"Present Perfect — bo'lib bo'lgan, natijasi bor.\nhave/has + verb3: I have finished.","to be":"To be = bo'lmoq.\nI am, He/She/It is, You/We/They are.\nMisol: I am a student.","article":"A/An — bitta narsa: a book, an apple.\nThe — aniq narsa: the book (o'sha kitob).","modal":"Can = qila o'lmoq: I can swim.\nMust = kerak/shart: You must study.\nShould = kerak (maslahat): You should rest.","comparative":"Qiyoslash: big → bigger → the biggest.\nMisol: He is taller than me.","passive":"Passive — ish kim tomonidan qilingani muhim emas.\nbe + verb3: The house was built.","conditional":"If — agar.\nIf it rains, I will stay home. (Yomg'ir yog'sa, uyda qolaman)","plural":"Ko'plik: book → books, box → boxes, child → children.","future continuous":"Future Continuous — kelajakda bo'layo'tgan bo'ladi.\nwill be + verb+ing: I will be studying.","question":"Savol yasash: Do you like it? / Does he play? / Did you go?","negative":"Inkor: I don't know. He doesn't play. I didn't go.","there is":"There is = bor (bitta): There is a book.\nThere are = bor (ko'p): There are books.","some any":"Some — tasdiqda: I have some money.\nAny — savol/inkorda: Do you have any money?","much many":"Many — sanaladigan: many books.\nMuch — sanalmaydigan: much water.","preposition":"In = ichida, on = ustida, at = da (joy/vaqt), under = ostida, behind = orqasida.","adjective":"Sifat tartibi: a big red car. Avval o'lcham, keyin rang.","adverb":"Ravish: quickly = tezda, slowly = sekin, usually = odatda.","gerund":"Verb+ing ot bo'ladi: Swimming is fun. I like reading.","infinitive":"To + verb: I want to go. (Bormoqchiman)","reported speech":"Reported speech: He said that he was busy.","relative clause":"Who = kim (odam), which = qaysi (narsa), where = qayerda.","used to":"Used to — oldin qilardim: I used to play football.","have to":"Have to = kerak/shart: I have to go. (Ketishim kerak)","going to":"Going to — reja: I am going to study. (O'qimoqchiman)","how to learn":"Ingliz tilini o'rganish: har kuni 10 ta so'z, 15 daqiqa gapirish, film subtitr bilan ko'rish.","ielts":"IELTS — ingliz tili imtihoni: Listening, Reading, Writing, Speaking. 0-9 ball.","speaking":"Gapirish uchun: har kuni ovoz chiqarib o'qi, o'zing bilan inglizcha gaplash, xatodan qo'rqma.","pronoun":"I=men, you=sen, he=u (erkak), she=u (ayol), it=u (narsa), we=biz, they=ular."}
+ GRAMMAR={"noun":"Noun = ot. Odam, joy, narsa nomi.\nMisol: book (kitob), Tashkent, teacher (ustoz).","verb":"Verb = fe\u0027l. Harakat bildiradi.\nMisol: run (yugurmoq), read (o\u0027qimoq).","adjective":"Adjective = sifat. Qandayligini bildiradi.\nMisol: big (katta), happy (baxtli).","adverb":"Adverb = ravish. Qanday bajarilishini bildiradi.\nMisol: quickly (tezda), slowly (sekin).","ot nima":"Noun = ot. Odam, joy, narsa nomi. Misol: book, teacher.","fel nima":"Verb = fe\u0027l. Harakat. Misol: run, read.","present simple":"Present Simple — har kuni bo'ladigan ish.\nI/You/We/They + verb: I play.\nHe/She/It + verb+s: He plays.\nMisol: She reads every day.","past simple":"Past Simple — o'tib ketgan ish.\nVerb+ed: play → played.\nMisol: I played yesterday. (Kecha o'ynadim)","future simple":"Future Simple — kelajak.\nwill + verb: I will go. (Men boraman)","present continuous":"Present Continuous — hozir bo'lyapti.\nam/is/are + verb+ing: I am reading. (O'qiyapman)","past continuous":"Past Continuous — o'tmishda bo'layo'tgan edi.\nwas/were + verb+ing: I was sleeping.","present perfect":"Present Perfect — bo'lib bo'lgan, natijasi bor.\nhave/has + verb3: I have finished.","to be":"To be = bo'lmoq.\nI am, He/She/It is, You/We/They are.\nMisol: I am a student.","article":"A/An — bitta narsa: a book, an apple.\nThe — aniq narsa: the book (o'sha kitob).","modal":"Can = qila o'lmoq: I can swim.\nMust = kerak/shart: You must study.\nShould = kerak (maslahat): You should rest.","comparative":"Qiyoslash: big → bigger → the biggest.\nMisol: He is taller than me.","passive":"Passive — ish kim tomonidan qilingani muhim emas.\nbe + verb3: The house was built.","conditional":"If — agar.\nIf it rains, I will stay home. (Yomg'ir yog'sa, uyda qolaman)","plural":"Ko'plik: book → books, box → boxes, child → children.","future continuous":"Future Continuous — kelajakda bo'layo'tgan bo'ladi.\nwill be + verb+ing: I will be studying.","question":"Savol yasash: Do you like it? / Does he play? / Did you go?","negative":"Inkor: I don't know. He doesn't play. I didn't go.","there is":"There is = bor (bitta): There is a book.\nThere are = bor (ko'p): There are books.","some any":"Some — tasdiqda: I have some money.\nAny — savol/inkorda: Do you have any money?","much many":"Many — sanaladigan: many books.\nMuch — sanalmaydigan: much water.","preposition":"In = ichida, on = ustida, at = da (joy/vaqt), under = ostida, behind = orqasida.","adjective":"Sifat tartibi: a big red car. Avval o'lcham, keyin rang.","adverb":"Ravish: quickly = tezda, slowly = sekin, usually = odatda.","gerund":"Verb+ing ot bo'ladi: Swimming is fun. I like reading.","infinitive":"To + verb: I want to go. (Bormoqchiman)","reported speech":"Reported speech: He said that he was busy.","relative clause":"Who = kim (odam), which = qaysi (narsa), where = qayerda.","used to":"Used to — oldin qilardim: I used to play football.","have to":"Have to = kerak/shart: I have to go. (Ketishim kerak)","going to":"Going to — reja: I am going to study. (O'qimoqchiman)","how to learn":"Ingliz tilini o'rganish: har kuni 10 ta so'z, 15 daqiqa gapirish, film subtitr bilan ko'rish.","ielts":"IELTS — ingliz tili imtihoni: Listening, Reading, Writing, Speaking. 0-9 ball.","speaking":"Gapirish uchun: har kuni ovoz chiqarib o'qi, o'zing bilan inglizcha gaplash, xatodan qo'rqma.","pronoun":"I=men, you=sen, he=u (erkak), she=u (ayol), it=u (narsa), we=biz, they=ular."}
  for k,v in GRAMMAR.items():
   if k in low: return v
  QA={"nega odamlar o'ladi":"Odamlar qariganda tanasi eskiradi, yurak va organlar ishlamay qoladi. Kasallik va baxtsiz hodisa ham sabab bo'ladi.","nega odamlar oladi":"Odamlar qariganda tanasi eskiradi, yurak va organlar ishlamay qoladi. Kasallik va baxtsiz hodisa ham sabab bo'ladi.","nega band":"AI serveri band bo'lgani uchun 😅 Lekin men shu yerdaman, savolingni yoz.","hey javob ber":"Shu yerdaman bro 😎 Savolingni yoz.","nima qilyapsan":"Sen bilan gaplashyapman 😎","kim san":"Men My English Dictionary botman 🤖 Ingliz tili bo'yicha yordam beraman.","yaxshimisan":"Ha, yaxshiman 😎 Sen yaxshimisan?","rahmat":"Arzimaydi bro 😎","xayr":"Xayr bro 👋 Yana kel.","hazil ayt":"Nega kitob uxlamaydi? Chunki uning ko'p sahifasi bor, hammasini o'qib chiqolmaydi 😂","sevgi nima":"Sevgi — bir odamni juda yaxshi ko'rish, unga g'amxo'rlik qilish.","hayot nima":"Hayot — tug'ilishdan o'limgacha bo'lgan vaqt. Uni yaxshi o'tkazish kerak.","pul qanday topaman":"Avval bir ish o'rgan: ingliz tili, dasturlash yoki hunar. Keyin o'sha ish bilan pul topasan.","qanday boy bo'laman":"Ko'p o'rgan, ko'p ishla, pulni tejab yig'. Birdan boy bo'lib bo'lmaydi bro."}
@@ -234,7 +234,7 @@ def ai_answer(q,cid=None):
  key=os.environ.get("GEMINI_KEY","")
  if key:
   try:
-   r=requests.post("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key="+key,json={"contents":[{"parts":[{"text":"Sen ingliz tili ustozisan. O'zbek tilida sodda, aniq tushuntir, inglizcha misol ber. Savol: "+q}]}]},timeout=25)
+   r=requests.post("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key="+key,json={"contents":[{"parts":[{"text":"Sen ingliz tili ustozisan. O'zbek tilida sodda, aniq tushuntir, inglizcha misol ber. Savol: "+q}]}]},timeout=10)
    return r.json()["candidates"][0]["content"]["parts"][0]["text"][:1500]
   except Exception as e: print(e)
  try:
@@ -244,7 +244,7 @@ def ai_answer(q,cid=None):
   endpoints=[("https://text.pollinations.ai/openai","openai-fast"),("https://api.llm7.io/v1/chat/completions","gpt-oss:20b"),("https://api.kilo.ai/api/gateway/chat/completions","nvidia/nemotron-3.5-lightning:free"),("https://api.free.ai/v1/chat/completions","qwen25-vl")]
   for url,model in endpoints:
    try:
-    r=requests.post(url,json={"model":model,"messages":msgs},timeout=25)
+    r=requests.post(url,json={"model":model,"messages":msgs},timeout=10)
     t=r.json()["choices"][0]["message"]["content"].strip()
     if t:
      if cid: HISTORY[cid]=(hist+[{"role":"user","content":q},{"role":"assistant","content":t}])[-10:]
@@ -253,10 +253,14 @@ def ai_answer(q,cid=None):
  except Exception as e: print(e)
  try:
   import urllib.parse as _up
-  r=requests.get("https://text.pollinations.ai/"+_up.quote("Sen ozbek tilida gaplashadigan dostsan. Qisqa javob ber: "+q),timeout=25)
+  r=requests.get("https://text.pollinations.ai/"+_up.quote("Sen ozbek tilida gaplashadigan dostsan. Qisqa javob ber: "+q),timeout=10)
   if r.ok and len(r.text.strip())>2: return r.text.strip()[:1000]
  except Exception as e: print(e)
- return "Bu savolga aniq javob topolmadim bro 😅 Boshqacha yozib ko\'r." if any(w in low.split() for w in ["qanday","nima","nma","nega"]) else (translate_any(low) or "Tushundim 😊 Yana yozing.")
+ ens=[w.strip("?.,") for w in low.split() if w.strip("?.,") in words]
+ if ens: return "\n".join(w+" = "+words[w] for w in ens[:3])
+ uzs=[w.strip("?.,") for w in low.split() if w.strip("?.,") in rev]
+ if uzs: return "\n".join(w+" = "+rev[w] for w in uzs[:3])
+ return translate_any(low) or "Tushundim 😊 Yana yozing."
 def bot():
  offset=None
  while True:
@@ -318,7 +322,7 @@ def bot():
     elif "chaqirish" in t:
      send(cid,f"👥 Do'stlaringni chaqir!\nHavolang:\nhttps://t.me/myenglishessential_bot?start=ref_{cid}\n\nTaklif qilganlaring: {REF.get(cid,0)} ta",menu)
     elif "bot bilan suhbat" in t:
-     CHAT.add(cid); send(cid,"🤖 Suhbat boshlandi! Savol yoz, javob beraman.\nChiqish uchun: chiqish",menu)
+     CHAT.add(cid); send(cid,"🤖 Suhbat boshlandi! Savol yozing, javob beraman.\nChiqish uchun: chiqish",menu)
     elif t=="chiqish" and cid in CHAT:
      CHAT.discard(cid); send(cid,"Suhbat tugadi 👋",menu)
     elif "⭐" in t or t=="premium":
