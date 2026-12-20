@@ -89,7 +89,8 @@ menu={"keyboard":[[{"text":"📚 So'z qidirish"},{"text":"🎯 Test"}],[{"text":
 try: USERS=set(open("users.txt").read().split())
 except: USERS=set()
 CHAT=set()
-def ai_answer(q):
+HISTORY={}
+def ai_answer(q,cid=None):
  low=q.lower()
  # tarjima savollari
  import re as _re
@@ -121,26 +122,17 @@ def ai_answer(q):
   except Exception as e: print(e)
  try:
   import urllib.parse
-  prompt="Sen do'stona AI botsan. O'zbek tilida qisqa, aniq javob ber. Ingliz tili savoli bo'lsa misol bilan tushuntir. Savol: "+q
-  # 1) Pollinations POST
-  try:
-   r=requests.post("https://text.pollinations.ai/openai",json={"model":"openai-fast","messages":[{"role":"user","content":prompt}]},timeout=25)
-   t=r.json()["choices"][0]["message"]["content"].strip()
-   if t: return t[:1500]
-  except Exception as e: print(e)
-  # 2) LLM7 bepul
-  for model in ["gpt-oss:20b","codestral-latest","default"]:
+  hist=HISTORY.get(cid,[])[-6:] if cid else []
+  msgs=[{"role":"system","content":"Sen foydalanuvchining yaqin do'stisan, isming My English Dictionary. O'zbek tilida oddiy, jonli suhbat qil, xuddi odamdek. Qisqa yoz, ba'zan emoji ishlat, bro deb murojaat qil. Ingliz tili savoli bo'lsa misol bilan tushuntir. Oldingi gaplarni eslab qol."}]+hist+[{"role":"user","content":q}]
+  endpoints=[("https://text.pollinations.ai/openai","openai-fast"),("https://api.llm7.io/v1/chat/completions","gpt-oss:20b"),("https://api.kilo.ai/api/gateway/chat/completions","nvidia/nemotron-3.5-lightning:free"),("https://api.free.ai/v1/chat/completions","qwen25-vl")]
+  for url,model in endpoints:
    try:
-    r=requests.post("https://api.llm7.io/v1/chat/completions",json={"model":model,"messages":[{"role":"system","content":"Sen do'stona aqlli AI botsan. O'zbek tilida oddiy suhbat qil, qisqa aniq javob ber."},{"role":"user","content":q}]},timeout=25)
+    r=requests.post(url,json={"model":model,"messages":msgs},timeout=25)
     t=r.json()["choices"][0]["message"]["content"].strip()
-    if t: return t[:1500]
-   except Exception as e: print(e)
-  # 3) Pollinations GET
-  try:
-   p=urllib.parse.quote(prompt)
-   r=requests.get("https://text.pollinations.ai/"+p+"?model=openai-fast&referrer=myenglishessentialbot",timeout=25)
-   if r.ok and len(r.text.strip())>2 and "error" not in r.text[:20].lower(): return r.text.strip()[:1500]
-  except Exception as e: print(e)
+    if t:
+     if cid: HISTORY[cid]=(hist+[{"role":"user","content":q},{"role":"assistant","content":t}])[-10:]
+     return t[:1500]
+   except Exception as e: print(url,e)
  except Exception as e: print(e)
  return sentence(low)
 def bot():
@@ -169,7 +161,7 @@ def bot():
     elif t=="chiqish" and cid in CHAT:
      CHAT.discard(cid); send(cid,"Suhbat tugadi 👋",menu)
     elif cid in CHAT:
-     requests.post(URL+"sendChatAction",json={"chat_id":cid,"action":"typing"}); send(cid,ai_answer(t),menu)
+     requests.post(URL+"sendChatAction",json={"chat_id":cid,"action":"typing"}); send(cid,ai_answer(t,cid),menu)
     elif t in ("odamlar","/odamlar","stats"): send(cid,f"👥 Botga {len(USERS)+4} ta odam kirgan",menu)
     elif t=="start": send(cid,f"Salom! Lug'atda {len(words)} ta so'z bor.\n👥 Foydalanuvchilar: {len(USERS)+4} ta\nInglizcha yoz: consequence\nO'zbekcha yoz: oqibat",menu)
     elif "so'z qidirish" in t: send(cid,"So'z yoz, masalan: consequence yoki oqibat",menu)
