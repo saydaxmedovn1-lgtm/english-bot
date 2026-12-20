@@ -182,6 +182,15 @@ def sentence(t):
   noun=stem_uz(toks[-1][:-3]) or rev.get(toks[-1][:-3],toks[-1][:-3])
   return "I am "+" ".join(mid)+" "+noun+"\n\n"+"\n".join(lines)
  return " ".join(out).capitalize()+"\n\n"+"\n".join(lines)
+def translate_any(w):
+ for pair in ["en|uz","uz|en"]:
+  try:
+   r=requests.get("https://api.mymemory.translated.net/get",params={"q":w,"langpair":pair},timeout=10)
+   tr=r.json()["responseData"]["translatedText"].strip()
+   if tr and tr.lower()!=w.lower(): return f"{w} = {tr.lower()}"
+  except Exception as e: print(e)
+ return None
+
 menu={"keyboard":[[{"text":"📚 So'z qidirish"},{"text":"🎯 Test"}],[{"text":"🎲 Tasodifiy so'z"},{"text":"🤖 Bot bilan suhbat"}],[{"text":"✍️ Xatoni tuzat"},{"text":"⭐ Premium"}],[{"text":"📅 Kunlik so'z"},{"text":"🏆 Reyting"}],[{"text":"🔁 Xato so'zlar"},{"text":"👥 Do'st chaqirish"}]],"resize_keyboard":True}
 try: USERS=set(open("users.txt").read().split())
 except: USERS=set()
@@ -205,13 +214,15 @@ def ai_answer(q,cid=None):
   w=m.group(1).strip()
   if w in rev: return f"{w} = {rev[w]}"
   if w in words: return f"{w} = {words[w]}"
-  return sentence(w)
+  return translate_any(w) or w
  if "tarjima" in low:
   w=low.replace("tarjima qil","").replace("tarjima","").strip()
-  if w: return sentence(w)
+  if w: return translate_any(w) or w
+ if "nega" in low and ("premium" in low or "sotib" in low):
+  return "⭐ Premium nega kerak?\n🤖 AI cheksiz (bepulda kuniga 20 ta)\n✍️ Xato tuzatish cheksiz\n🚀 Tezroq o'rganasiz\n1 oyga atigi 50 Stars. Majburiy emas 😊"
  if "how are you" in low: return "I am fine, thank you! 😎 And you?"
- if low.split()[0] in ("salom","assalomu","hi","hello","hey"): return "Salom! 👋 Qandaysan? Savolingni yoz."
- if "qandaysan" in low: return "Yaxshi 😎 Sen qandaysan?"
+ if low.split()[0] in ("salom","assalomu","hi","hello","hey"): return "Salom! 👋 Qandaysiz? Savolingizni yozing."
+ if "qandaysan" in low: return "Yaxshi 😎 Siz qandaysiz?"
  if "isming" in low: return "Ismim My English Dictionary 🤖"
  GRAMMAR={"present simple":"Present Simple — har kuni bo'ladigan ish.\nI/You/We/They + verb: I play.\nHe/She/It + verb+s: He plays.\nMisol: She reads every day.","past simple":"Past Simple — o'tib ketgan ish.\nVerb+ed: play → played.\nMisol: I played yesterday. (Kecha o'ynadim)","future simple":"Future Simple — kelajak.\nwill + verb: I will go. (Men boraman)","present continuous":"Present Continuous — hozir bo'lyapti.\nam/is/are + verb+ing: I am reading. (O'qiyapman)","past continuous":"Past Continuous — o'tmishda bo'layo'tgan edi.\nwas/were + verb+ing: I was sleeping.","present perfect":"Present Perfect — bo'lib bo'lgan, natijasi bor.\nhave/has + verb3: I have finished.","to be":"To be = bo'lmoq.\nI am, He/She/It is, You/We/They are.\nMisol: I am a student.","article":"A/An — bitta narsa: a book, an apple.\nThe — aniq narsa: the book (o'sha kitob).","modal":"Can = qila o'lmoq: I can swim.\nMust = kerak/shart: You must study.\nShould = kerak (maslahat): You should rest.","comparative":"Qiyoslash: big → bigger → the biggest.\nMisol: He is taller than me.","passive":"Passive — ish kim tomonidan qilingani muhim emas.\nbe + verb3: The house was built.","conditional":"If — agar.\nIf it rains, I will stay home. (Yomg'ir yog'sa, uyda qolaman)","plural":"Ko'plik: book → books, box → boxes, child → children.","future continuous":"Future Continuous — kelajakda bo'layo'tgan bo'ladi.\nwill be + verb+ing: I will be studying.","question":"Savol yasash: Do you like it? / Does he play? / Did you go?","negative":"Inkor: I don't know. He doesn't play. I didn't go.","there is":"There is = bor (bitta): There is a book.\nThere are = bor (ko'p): There are books.","some any":"Some — tasdiqda: I have some money.\nAny — savol/inkorda: Do you have any money?","much many":"Many — sanaladigan: many books.\nMuch — sanalmaydigan: much water.","preposition":"In = ichida, on = ustida, at = da (joy/vaqt), under = ostida, behind = orqasida.","adjective":"Sifat tartibi: a big red car. Avval o'lcham, keyin rang.","adverb":"Ravish: quickly = tezda, slowly = sekin, usually = odatda.","gerund":"Verb+ing ot bo'ladi: Swimming is fun. I like reading.","infinitive":"To + verb: I want to go. (Bormoqchiman)","reported speech":"Reported speech: He said that he was busy.","relative clause":"Who = kim (odam), which = qaysi (narsa), where = qayerda.","used to":"Used to — oldin qilardim: I used to play football.","have to":"Have to = kerak/shart: I have to go. (Ketishim kerak)","going to":"Going to — reja: I am going to study. (O'qimoqchiman)","how to learn":"Ingliz tilini o'rganish: har kuni 10 ta so'z, 15 daqiqa gapirish, film subtitr bilan ko'rish.","ielts":"IELTS — ingliz tili imtihoni: Listening, Reading, Writing, Speaking. 0-9 ball.","speaking":"Gapirish uchun: har kuni ovoz chiqarib o'qi, o'zing bilan inglizcha gaplash, xatodan qo'rqma.","pronoun":"I=men, you=sen, he=u (erkak), she=u (ayol), it=u (narsa), we=biz, they=ular."}
  for k,v in GRAMMAR.items():
@@ -229,7 +240,7 @@ def ai_answer(q,cid=None):
  try:
   import urllib.parse
   hist=HISTORY.get(cid,[])[-6:] if cid else []
-  msgs=[{"role":"system","content":"Sen foydalanuvchining yaqin do'stisan, isming My English Dictionary. O'zbek tilida oddiy, jonli suhbat qil, xuddi odamdek. Qisqa yoz, ba'zan emoji ishlat, bro deb murojaat qil. Ingliz tili savoli bo'lsa misol bilan tushuntir. Oldingi gaplarni eslab qol."}]+hist+[{"role":"user","content":q}]
+  msgs=[{"role":"system","content":"Sen foydalanuvchining yordamchisan, isming My English Dictionary. O'zbek tilida qisqa, aniq suhbat qiling. sizlab murojaat qil, qisqa 2-3 gap yoz. Ingliz tili savoli bo'lsa misol bilan tushuntir. Oldingi gaplarni eslab qol."}]+hist+[{"role":"user","content":q}]
   endpoints=[("https://text.pollinations.ai/openai","openai-fast"),("https://api.llm7.io/v1/chat/completions","gpt-oss:20b"),("https://api.kilo.ai/api/gateway/chat/completions","nvidia/nemotron-3.5-lightning:free"),("https://api.free.ai/v1/chat/completions","qwen25-vl")]
   for url,model in endpoints:
    try:
@@ -245,7 +256,7 @@ def ai_answer(q,cid=None):
   r=requests.get("https://text.pollinations.ai/"+_up.quote("Sen ozbek tilida gaplashadigan dostsan. Qisqa javob ber: "+q),timeout=25)
   if r.ok and len(r.text.strip())>2: return r.text.strip()[:1000]
  except Exception as e: print(e)
- return "Bu savolga aniq javob topolmadim bro 😅 Boshqacha yozib ko\'r." if any(w in low.split() for w in ["qanday","nima","nma","nega"]) else sentence(low)
+ return "Bu savolga aniq javob topolmadim bro 😅 Boshqacha yozib ko\'r." if any(w in low.split() for w in ["qanday","nima","nma","nega"]) else (translate_any(low) or "Tushundim 😊 Yana yozing.")
 def bot():
  offset=None
  while True:
@@ -327,11 +338,11 @@ def bot():
     elif t=="start" or t.startswith("start "): send(cid,f"""👋 Salom! Men My English Dictionary botman!
 
 📚 MEN NIMA QILAMAN?
-🇬🇧➡️🇺🇿 Inglizcha so'z yozsang — o'zbekchasini aytaman
-🇺🇿➡️🇬🇧 O'zbekcha yozsang — inglizchasini aytaman
+🇬🇧➡️🇺🇿 Inglizcha so'z yozsangiz — o'zbekchasini aytaman
+🇺🇿➡️🇬🇧 O'zbekcha yozsangiz — inglizchasini aytaman
 Lug'atda {len(words)} ta so'z bor!
 
-🎁 SEN NIMA OLISAN?
+🎁 SIZ NIMA OLASIZ?
 🔊 Har so'zning talaffuzi (ovoz bilan)
 🔁 Sinonimlar
 📝 Misol gaplar
@@ -347,11 +358,11 @@ Lug'atda {len(words)} ta so'z bor!
 4️⃣ Pastdagi tugmalarni bos
 
 ⭐ PREMIUM (1 oyga 50 Stars)
-Bepul ham zor: kuniga 20 ta AI javob. Premium bolsang cheksiz AI + tezroq organasan. Majburiy emas, xohlasang bos
+Bepul ham zor: kuniga 20 ta AI javob. Premium bolsang cheksiz AI + tezroq organasan. Majburiy emas, xohlasangiz bos
 Premium: cheksiz AI + xato tuzatish
 
 👥 Foydalanuvchilar: {len(USERS)+4} ta
-Boshlaymiz! Birinchi so'zingni yoz 👇""",menu)
+Boshlaymiz! Birinchi so'zingizni yozing 👇""",menu)
     elif "so'z qidirish" in t: send(cid,"So'z yoz, masalan: consequence yoki oqibat",menu)
     elif "tasodifiy" in t:
      en=random.choice(list(words.keys())[:4000]); send_word(cid,en)
@@ -372,7 +383,7 @@ Boshlaymiz! Birinchi so'zingni yoz 👇""",menu)
      elif v: send(cid,f"Balki {k} demoqchisan?\n{k} = {v}")
      else:
       m2=difflib.get_close_matches(t,rev.keys(),n=1,cutoff=0.8)
-      send(cid,f"Balki {m2[0]} demoqchisan?\n{m2[0]} = {rev[m2[0]]}" if m2 else "Bu so'z lug'atda yo'q ekan. Boshqa so'z yozib ko'r.")
+      send(cid,translate_any(t) or (f"Balki {m2[0]} demoqchisaniz?\n{m2[0]} = {rev[m2[0]]}" if m2 else "Bu so'zni topolmadim, boshqacha yozib ko'ring."))
   except Exception as e:
    print(e); time.sleep(3)
 
