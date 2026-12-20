@@ -200,9 +200,15 @@ def _translate_any_orig(w):
   except Exception as e: print(e)
  return None
 def translate_any(w):
- k=("translate_any",str(w).strip().lower())
- if k in CACHE: return CACHE[k]
- r=_translate_any_orig(w); CACHE[k]=r; return r
+ if w in CACHE: return CACHE[w]
+ for tl in ["uz","en"]:
+  try:
+   r=requests.get("https://translate.googleapis.com/translate_a/single",params={"client":"gtx","sl":"auto","tl":tl,"dt":"t","q":w},timeout=6)
+   tr="".join(x[0] for x in r.json()[0] if x[0]).strip()
+   if tr and tr.lower()!=w.lower():
+    res=f"{w} = {tr}"; CACHE[w]=res; return res
+  except Exception as e: print(e)
+ return None
 
 menu={"keyboard":[[{"text":"📚 So'z qidirish"},{"text":"🎯 Test"}],[{"text":"🎲 Tasodifiy so'z"},{"text":"🤖 Bot bilan suhbat"}],[{"text":"✍️ Xatoni tuzat"},{"text":"⭐ Premium"}],[{"text":"📅 Kunlik so'z"},{"text":"🏆 Reyting"}],[{"text":"🔁 Xato so'zlar"},{"text":"👥 Do'st chaqirish"}]],"resize_keyboard":True}
 try: USERS=set(open("users.txt").read().split())
@@ -211,6 +217,14 @@ CHAT=set()
 HISTORY={}
 def ai_answer(q,cid=None):
  low=q.lower()
+ if len(low)>80:
+  txt=q
+  for w in ["Manosi kere","manosi kere","tarjima qil"]:
+   txt=txt.replace(w,"").strip()
+  out=[]
+  for i in range(0,len(txt),400):
+   tr=translate_any(txt[i:i+400]); out.append(tr.split(" = ",1)[1] if tr and " = " in tr else txt[i:i+400])
+  return "🌐 "+" ".join(out)
  if ("manosi" in low or "ma'nosi" in low or "tarjima" in low) and len(low)>40:
   txt=q
   for w in ["Manosi kere","manosi kere","Ma'nosi kerak","ma'nosi kerak","tarjima qil","Tarjima qil"]:
