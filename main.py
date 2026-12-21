@@ -140,7 +140,7 @@ def send_quiz(cid,only=None):
  kb={"inline_keyboard":[[{"text":colors[i]+" "+o,"callback_data":(f"ans:{o}")[:64]}] for i,o in enumerate(opts)]}
  send(cid,f"🎯 {lvl} Test: {en} = ?"+chr(10)+f"🏆 Hisob: {SCORE.get(cid,0)} | ✅ To'g'ri: {CORRECT_COUNT.get(cid,0)}",kb)
 
-extra_rev={"qanday":"how","boladi":"will be","bo'ladi":"will be","variant":"option","varianti":"form","noun":"noun","verb":"verb","kerak":"need","tozalash":"cleaning","tozalik":"cleanliness","bolishiga qaramasdan":"despite being","qaramasdan":"despite","bolishiga":"being","kichkina":"small","katta bolishiga qaramasdan":"despite being big","man":"i","odamman":"am a person","odam":"person","ukam":"my brother","ulam":"my brother","akam":"my brother","opam":"my sister","singlim":"my sister","chiroyli":"beautiful","aqlli":"smart","juda":"very","kecha":"yesterday","qoydim":"put","qo'ydim":"put","chichib":"pooped","yaxshiman":"am fine","xursandman":"am happy","charchadim":"am tired","ochman":"am hungry","studentman":"am a student","o'quvchiman":"am a student","men":"i","sen":"you","u":"he/she","biz":"we","siz":"you","ular":"they","odamlar":"people","bolalar":"children","o'qiydi":"reads","oqiydi":"reads","o'qiyapti":"is reading","oqiyapti":"is reading","o'qiyman":"read","oqiyman":"read","yozadi":"writes","yozayapti":"is writing","boradi":"goes","borayapti":"is going","keladi":"comes","kelayapti":"is coming","ishlaydi":"works","ishlayapti":"is working","o'ynaydi":"plays","oynaydi":"plays","uxlaydi":"sleeps","yeydi":"eats","ichadi":"drinks","gapiradi":"speaks","tinglaydi":"listens","ko'radi":"sees","koradi":"sees","biladi":"knows","xohlaydi":"wants","sevadi":"loves","yashaydi":"lives","o'rganadi":"learns","organadi":"learns","o'rgatadi":"teaches","yuguradi":"runs","yuradi":"walks","o'tiradi":"sits","turadi":"stands","kuladi":"laughs","yig'laydi":"cries","yordam":"help","beradi":"gives","oladi":"takes","qiladi":"does","bo'ladi":"will be","boladi":"will be","edi":"was","ekan":"is","emas":"is not","yo'q":"no","bor":"there is","kerak":"need","mumkin":"can","hozir":"now","bugun":"today","ertaga":"tomorrow","kecha":"yesterday","har":"every","kuni":"day","maktabda":"at school","uyda":"at home","ishda":"at work","kitob":"book","inglizcha":"english","o'zbekcha":"uzbek"}
+extra_rev={"told me":"menga aytdi","tell me":"menga ayt","talk to me":"men bilan gaplash","sen menga gapir":"talk to me","sen menga gapr":"talk to me","menga gapir":"talk to me","qanday":"how","boladi":"will be","bo'ladi":"will be","variant":"option","varianti":"form","noun":"noun","verb":"verb","kerak":"need","tozalash":"cleaning","tozalik":"cleanliness","bolishiga qaramasdan":"despite being","qaramasdan":"despite","bolishiga":"being","kichkina":"small","katta bolishiga qaramasdan":"despite being big","man":"i","odamman":"am a person","odam":"person","ukam":"my brother","ulam":"my brother","akam":"my brother","opam":"my sister","singlim":"my sister","chiroyli":"beautiful","aqlli":"smart","juda":"very","kecha":"yesterday","qoydim":"put","qo'ydim":"put","chichib":"pooped","yaxshiman":"am fine","xursandman":"am happy","charchadim":"am tired","ochman":"am hungry","studentman":"am a student","o'quvchiman":"am a student","men":"i","sen":"you","u":"he/she","biz":"we","siz":"you","ular":"they","odamlar":"people","bolalar":"children","o'qiydi":"reads","oqiydi":"reads","o'qiyapti":"is reading","oqiyapti":"is reading","o'qiyman":"read","oqiyman":"read","yozadi":"writes","yozayapti":"is writing","boradi":"goes","borayapti":"is going","keladi":"comes","kelayapti":"is coming","ishlaydi":"works","ishlayapti":"is working","o'ynaydi":"plays","oynaydi":"plays","uxlaydi":"sleeps","yeydi":"eats","ichadi":"drinks","gapiradi":"speaks","tinglaydi":"listens","ko'radi":"sees","koradi":"sees","biladi":"knows","xohlaydi":"wants","sevadi":"loves","yashaydi":"lives","o'rganadi":"learns","organadi":"learns","o'rgatadi":"teaches","yuguradi":"runs","yuradi":"walks","o'tiradi":"sits","turadi":"stands","kuladi":"laughs","yig'laydi":"cries","yordam":"help","beradi":"gives","oladi":"takes","qiladi":"does","bo'ladi":"will be","boladi":"will be","edi":"was","ekan":"is","emas":"is not","yo'q":"no","bor":"there is","kerak":"need","mumkin":"can","hozir":"now","bugun":"today","ertaga":"tomorrow","kecha":"yesterday","har":"every","kuni":"day","maktabda":"at school","uyda":"at home","ishda":"at work","kitob":"book","inglizcha":"english","o'zbekcha":"uzbek"}
 def stem_uz(w):
  if w in extra_rev: return extra_rev[w]
  if w in rev: return rev[w]
@@ -198,7 +198,11 @@ def _translate_any_orig(w):
    tr=r.json()["responseData"]["translatedText"].strip()
    if tr and tr.lower()!=w.lower(): return f"{w} = {tr.lower()}"
   except Exception as e: print(e)
- return None
+ if w.lower() in extra_rev: return w+" = "+extra_rev[w.lower()]
+ out=[]
+ for x in w.lower().split():
+  out.append(words.get(x,rev.get(x,extra_rev.get(x,x))).split(",")[0])
+ return w+" = "+" ".join(out)
 def translate_any(w):
  if w in CACHE: return CACHE[w]
  for tl in ["uz","en"]:
@@ -210,6 +214,11 @@ def translate_any(w):
   except Exception as e: print(e)
  return None
 
+def translate_long(txt):
+ out=[]
+ for i in range(0,len(txt),400):
+  tr=translate_any(txt[i:i+400]); out.append(tr.split(" = ",1)[1] if tr and " = " in tr else txt[i:i+400])
+ return " ".join(out)
 menu={"keyboard":[[{"text":"📚 So'z qidirish"},{"text":"🎯 Test"}],[{"text":"🎲 Tasodifiy so'z"},{"text":"🌐 Perevodchik"}],[{"text":"✍️ Xatoni tuzat"},{"text":"⭐ Premium"}],[{"text":"📅 Kunlik so'z"},{"text":"🏆 Reyting"}],[{"text":"🔁 Xato so'zlar"},{"text":"👥 Do'st chaqirish"}]],"resize_keyboard":True}
 try: USERS=set(open("users.txt").read().split())
 except: USERS=set()
@@ -383,9 +392,9 @@ def process(u):
    if not txt:
     TRANSLATE.add(cid); send(cid,"🌐 Perevodchik\nMatn yozing, tarjima qilaman.",menu)
    else:
-    tr=translate_any(txt); send(cid,"🌐 "+(tr.split(" = ",1)[1] if tr and " = " in tr else txt),menu)
+    send(cid,"🌐 "+translate_long(txt),menu)
   elif cid in TRANSLATE:
-   TRANSLATE.discard(cid); tr=translate_any(t); send(cid,"🌐 "+(tr.split(" = ",1)[1] if tr and " = " in tr else t),menu)
+   TRANSLATE.discard(cid); send(cid,"🌐 "+translate_long(t),menu)
   elif False:
    txt=t.replace("🌐","").replace("translate","").strip()
    if not txt: send(cid,"🌐 Matn yozing. Masalan: /translate I love English",menu)
