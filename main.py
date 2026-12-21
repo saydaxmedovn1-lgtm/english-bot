@@ -210,10 +210,11 @@ def translate_any(w):
   except Exception as e: print(e)
  return None
 
-menu={"keyboard":[[{"text":"📚 So'z qidirish"},{"text":"🎯 Test"}],[{"text":"🎲 Tasodifiy so'z"},{"text":"🤖 Bot bilan suhbat"}],[{"text":"✍️ Xatoni tuzat"},{"text":"⭐ Premium"}],[{"text":"📅 Kunlik so'z"},{"text":"🏆 Reyting"}],[{"text":"🔁 Xato so'zlar"},{"text":"👥 Do'st chaqirish"}]],"resize_keyboard":True}
+menu={"keyboard":[[{"text":"📚 So'z qidirish"},{"text":"🎯 Test"}],[{"text":"🎲 Tasodifiy so'z"},{"text":"🌐 Perevodchik"}],[{"text":"✍️ Xatoni tuzat"},{"text":"⭐ Premium"}],[{"text":"📅 Kunlik so'z"},{"text":"🏆 Reyting"}],[{"text":"🔁 Xato so'zlar"},{"text":"👥 Do'st chaqirish"}]],"resize_keyboard":True}
 try: USERS=set(open("users.txt").read().split())
 except: USERS=set()
 CHAT=set()
+TRANSLATE=set()
 HISTORY={}
 def ai_answer(q,cid=None):
  low=q.lower().strip()
@@ -377,7 +378,15 @@ def process(u):
   elif t=="reyting":
    top=sorted(SCORE.items(),key=lambda x:-x[1][0])[:10]
    send(cid,"🏆 Reyting:\n"+("\n".join(f"{i+1}. {NAMES.get(k,'Foydalanuvchi')} — {v[0]} ball" for i,(k,v) in enumerate(top)) or "Hali hech kim test ishlamagan"),menu)
-  elif "translate" in t:
+  elif "perevodchik" in t or "translate" in t:
+   txt=t.replace("🌐","").replace("perevodchik","").replace("translate","").strip()
+   if not txt:
+    TRANSLATE.add(cid); send(cid,"🌐 Perevodchik\nMatn yozing, tarjima qilaman.",menu)
+   else:
+    tr=translate_any(txt); send(cid,"🌐 "+(tr.split(" = ",1)[1] if tr and " = " in tr else txt),menu)
+  elif cid in TRANSLATE:
+   TRANSLATE.discard(cid); tr=translate_any(t); send(cid,"🌐 "+(tr.split(" = ",1)[1] if tr and " = " in tr else t),menu)
+  elif False:
    txt=t.replace("🌐","").replace("translate","").strip()
    if not txt: send(cid,"🌐 Matn yozing. Masalan: /translate I love English",menu)
    else:
