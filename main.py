@@ -203,14 +203,14 @@ def translate_any(w):
  if w in CACHE: return CACHE[w]
  for tl in ["uz","en"]:
   try:
-   r=requests.get("https://translate.googleapis.com/translate_a/single",params={"client":"gtx","sl":"auto","tl":tl,"dt":"t","q":w},timeout=6)
+   r=requests.get("https://translate.googleapis.com/translate_a/single",params={"client":"gtx","sl":"auto","tl":tl,"dt":"t","q":w},headers={"User-Agent":"Mozilla/5.0"},timeout=6)
    tr="".join(x[0] for x in r.json()[0] if x[0]).strip()
    if tr and tr.lower()!=w.lower():
     res=f"{w} = {tr}"; CACHE[w]=res; return res
   except Exception as e: print(e)
  return None
 
-menu={"keyboard":[[{"text":"📚 So'z qidirish"},{"text":"🎯 Test"}],[{"text":"🎲 Tasodifiy so'z"}],[{"text":"✍️ Xatoni tuzat"},{"text":"⭐ Premium"}],[{"text":"📅 Kunlik so'z"},{"text":"🏆 Reyting"}],[{"text":"🔁 Xato so'zlar"},{"text":"👥 Do'st chaqirish"}]],"resize_keyboard":True}
+menu={"keyboard":[[{"text":"📚 So'z qidirish"},{"text":"🎯 Test"}],[{"text":"🎲 Tasodifiy so'z"},{"text":"🤖 Bot bilan suhbat"}],[{"text":"✍️ Xatoni tuzat"},{"text":"⭐ Premium"}],[{"text":"📅 Kunlik so'z"},{"text":"🏆 Reyting"}],[{"text":"🔁 Xato so'zlar"},{"text":"👥 Do'st chaqirish"}]],"resize_keyboard":True}
 try: USERS=set(open("users.txt").read().split())
 except: USERS=set()
 CHAT=set()
@@ -312,7 +312,7 @@ def ai_answer(q,cid=None):
  if ens: return "\n".join(w+" = "+words[w] for w in ens[:3])
  uzs=[w.strip("?.,") for w in low.split() if w.strip("?.,") in rev] if any(w in low for w in ["degani","manosi","tarjima"]) else []
  if uzs: return "\n".join(w+" = "+rev[w] for w in uzs[:3])
- return "Qiziq 😊 Batafsilroq yozing, gaplashamiz."
+ return translate_any(low) or "Ha 😊"
 def process(u):
  try:
   if "callback_query" in u:
@@ -377,8 +377,8 @@ def process(u):
   elif t=="reyting":
    top=sorted(SCORE.items(),key=lambda x:-x[1][0])[:10]
    send(cid,"🏆 Reyting:\n"+("\n".join(f"{i+1}. {NAMES.get(k,'Foydalanuvchi')} — {v[0]} ball" for i,(k,v) in enumerate(top)) or "Hali hech kim test ishlamagan"),menu)
-  elif t.startswith("translate"):
-   txt=t[9:].strip()
+  elif "translate" in t:
+   txt=t.replace("🌐","").replace("translate","").strip()
    if not txt: send(cid,"🌐 Matn yozing. Masalan: /translate I love English",menu)
    else:
     out=[]
@@ -415,6 +415,7 @@ Lug'atda {len(words)} ta so'z bor!
 🔁 Sinonimlar
 📝 Misol gaplar
 🎯 Test: A1, A2, B1, B2, C1, C2 daraja
+🤖 AI bilan suhbat (inglizcha ham, o'zbekcha ham)
 ✍️ Yozgan gapingdagi xatoni tuzatish
 🎲 Tasodifiy yangi so'z
 
